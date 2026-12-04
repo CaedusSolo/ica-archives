@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"hash/crc32"
 )
+
+var localization_lookup map[uint32]string
 
 // ====================
 // Models
@@ -33,6 +36,15 @@ type ChallengeFile struct {
 	ChallengeGroup []ChallengeGroup `json:"groups"`
 }
 
+type LocalizationFile struct {
+	Data []LocalizationItem `json:"data"`
+}
+
+type LocalizationItem struct {
+	Hash uint32 `json:"hash"`
+	Text string `json:"text"`
+}
+
 type Metadata struct {
 	Location string
 }
@@ -46,6 +58,7 @@ type ChallengeGroup struct {
 type ChallengeItem struct {
 	Id   string
 	Name string
+	Category string
 }
 
 // ====================
@@ -76,6 +89,18 @@ func loadChallengeFile(path string) (ChallengeFile, error) {
 	return challengeFile, err
 }
 
+func loadLocalizationFile(path string) (LocalizationFile, error) {
+	var localizationFile LocalizationFile
+
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return localizationFile, err
+	}
+
+	err = json.Unmarshal(content, &localizationFile)
+	return localizationFile, err
+}
+
 // ====================
 // Progression
 // ====================
@@ -101,11 +126,28 @@ func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 
 	for _, group := range file.ChallengeGroup {
 		for _, challenge := range group.Challenges {
-			lookup[challenge.Id] = challenge
+			challenge.Category = group.Category
+			lookup[challenge.Id] = challenge // populate lookup with challenge.Id as the key and challenge as the value
 		}
 	}
 
 	return lookup
+}
+
+func buildLocalizationLookup(file LocalizationFile) map[uint32]string {
+	lookup := make(map[uint32]string)
+
+	for _, entry := range file.Data {
+		lookup[entry.Hash] = entry.Text
+	}
+
+	return lookup
+}
+
+func formatChallengeName(rawName string) string {
+	hash := crc32.ChecksumIEEE([]byte(rawName))
+
+	return localization_lookup[hash]
 }
 
 // ====================
@@ -128,16 +170,23 @@ func main() {
 		log.Fatal(err)
 	}
 
+	localizationFile, err := loadLocalizationFile("localization.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	diff := compareProgression(
 		beforeProfile.Extensions.ChallengeProgression,
 		afterProfile.Extensions.ChallengeProgression,
 	)
 
-	lookup := buildChallengeLookup(challengeFile)
+	challenge_lookup := buildChallengeLookup(challengeFile)
+	localization_lookup = buildLocalizationLookup(localizationFile)
 
 	for _, id := range diff {
-		if challenge, exists := lookup[id]; exists {
-			fmt.Println(challenge.Name)
+		if challenge, exists := challenge_lookup[id]; exists {
+			formatted_name := formatChallengeName(challenge.Name)
+			fmt.Printf("[%s] %s\n", challenge.Category, formatted_name)
 		} else {
 			fmt.Println(id)
 		}
