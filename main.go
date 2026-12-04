@@ -1,11 +1,16 @@
+
 package main
 
 import (
-    "fmt"
-    "os"
 	"encoding/json/v2"
+	"fmt"
 	"log"
+	"os"
 )
+
+// ====================
+// Models
+// ====================
 
 type PlayerProfile struct {
 	Extensions Extensions
@@ -16,50 +21,125 @@ type Extensions struct {
 }
 
 type ObjectiveStatus struct {
-	Completed bool
+	Completed    bool
 	CurrentState string
-	Ticked bool
+	Ticked       bool
 }
 
 type Objectives map[string]ObjectiveStatus
 
-func main() {
-	var beforePlayerProfile PlayerProfile
-	var afterPlayerProfile PlayerProfile
+type ChallengeFile struct {
+	Metadata       Metadata         `json:"meta"`
+	ChallengeGroup []ChallengeGroup `json:"groups"`
+}
 
-	before_content, before_err := os.ReadFile("progress-before.json")
+type Metadata struct {
+	Location string
+}
 
-	if before_err != nil {
-		log.Fatal(before_err)
+type ChallengeGroup struct {
+	Name       string
+	Category   string `json:"CategoryId"`
+	Challenges []ChallengeItem
+}
+
+type ChallengeItem struct {
+	Id   string
+	Name string
+}
+
+// ====================
+// File loading
+// ====================
+
+func loadPlayerProfile(path string) (PlayerProfile, error) {
+	var profile PlayerProfile
+
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return profile, err
 	}
 
-	after_content, after_err := os.ReadFile("progress-after.json")
+	err = json.Unmarshal(content, &profile)
+	return profile, err
+}
 
-	if after_err != nil {
-		log.Fatal(after_err)
+func loadChallengeFile(path string) (ChallengeFile, error) {
+	var challengeFile ChallengeFile
+
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return challengeFile, err
 	}
 
+	err = json.Unmarshal(content, &challengeFile)
+	return challengeFile, err
+}
 
-	if before_json_err := json.Unmarshal(before_content, &beforePlayerProfile); before_json_err != nil {
-		log.Fatal(before_json_err)
-	}
+// ====================
+// Progression
+// ====================
 
-	if after_json_err := json.Unmarshal(after_content, &afterPlayerProfile); after_json_err != nil {
-		log.Fatal(after_json_err)
-	}
-
-	before_challenge_progression := beforePlayerProfile.Extensions.ChallengeProgression
-	after_challenge_progression := afterPlayerProfile.Extensions.ChallengeProgression
-
+func compareProgression(before, after Objectives) []string {
 	var diff []string
 
-	for id, status := range after_challenge_progression {
-		if status.Completed != before_challenge_progression[id].Completed {
+	for id, status := range after {
+		if status.Completed != before[id].Completed {
 			diff = append(diff, id)
 		}
 	}
 
-	for _, challenge_id := range diff {
-		fmt.Println(challenge_id)
+	return diff
+}
+
+// ====================
+// Challenge definitions
+// ====================
+
+func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
+	lookup := make(map[string]ChallengeItem)
+
+	for _, group := range file.ChallengeGroup {
+		for _, challenge := range group.Challenges {
+			lookup[challenge.Id] = challenge
+		}
+	}
+
+	return lookup
+}
+
+// ====================
+// Entry point
+// ====================
+
+func main() {
+	beforeProfile, err := loadPlayerProfile("progress-before.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	afterProfile, err := loadPlayerProfile("progress-after.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	challengeFile, err := loadChallengeFile("_PARIS_CHALLENGES.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	diff := compareProgression(
+		beforeProfile.Extensions.ChallengeProgression,
+		afterProfile.Extensions.ChallengeProgression,
+	)
+
+	lookup := buildChallengeLookup(challengeFile)
+
+	for _, id := range diff {
+		if challenge, exists := lookup[id]; exists {
+			fmt.Println(challenge.Name)
+		} else {
+			fmt.Println(id)
+		}
 	}
 }
