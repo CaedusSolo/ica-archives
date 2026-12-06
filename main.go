@@ -232,7 +232,13 @@ func buildLocalizationLookup(file LocalizationFile) map[uint32]string {
 func formatChallengeName(rawName string) string {
 	hash := crc32.ChecksumIEEE([]byte(rawName))
 
-	return localization_lookup[hash]
+	name, exists := localization_lookup[hash]
+
+	if !exists {
+		return rawName
+	}
+
+	return name
 }
 
 // ====================
@@ -272,6 +278,8 @@ func main() {
 		before_profile.Extensions.ChallengeProgression,
 		after_profile.Extensions.ChallengeProgression,
 	)
+
+	fmt.Printf("Detected %d progression changes.\n", len(diff))
 
 	for _, id := range diff {
 		if challenge, exists := all_challenges[id]; exists {
