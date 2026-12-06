@@ -129,6 +129,26 @@ func loadChallenges() map[string]ChallengeItem {
 	return all_challenges
 }
 
+func findPlayerProfile() (string, error) {
+	home, err := os.UserHomeDir()
+    if err != nil {
+        return "", err
+    }
+
+	pattern := filepath.Join(home, "peacock", "userdata", "users", "*.json")
+
+	profiles, err := filepath.Glob(pattern)
+    if err != nil {
+        return "", err
+    }
+
+    if len(profiles) == 0 {
+        return "", fmt.Errorf("no player profile found")
+    }
+
+    return profiles[0], nil
+}
+
 func loadPlayerProfile(path string) (PlayerProfile, error) {
 	var profile PlayerProfile
 
@@ -222,27 +242,36 @@ func formatChallengeName(rawName string) string {
 func main() {
 	all_challenges := loadChallenges()
 
-	beforeProfile, err := loadPlayerProfile("progress-before.json")
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	afterProfile, err := loadPlayerProfile("progress-after.json")
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	localizationFile, err := loadLocalizationFile("localization.json")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	diff := compareProgression(
-		beforeProfile.Extensions.ChallengeProgression,
-		afterProfile.Extensions.ChallengeProgression,
-	)
-
 	localization_lookup = buildLocalizationLookup(localizationFile)
+
+	profile_path, err := findPlayerProfile()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	before_profile, err := loadPlayerProfile(profile_path)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("Monitoring: ", profile_path)
+	fmt.Println("Complete a mission, then hit Enter: ")
+	fmt.Scanln()
+
+	after_profile, err := loadPlayerProfile(profile_path)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	diff := compareProgression(
+		before_profile.Extensions.ChallengeProgression,
+		after_profile.Extensions.ChallengeProgression,
+	)
 
 	for _, id := range diff {
 		if challenge, exists := all_challenges[id]; exists {
