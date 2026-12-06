@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -7,6 +6,8 @@ import (
 	"log"
 	"os"
 	"hash/crc32"
+	"io/fs"
+	"path/filepath"
 )
 
 var localization_lookup map[uint32]string
@@ -61,9 +62,47 @@ type ChallengeItem struct {
 	Category string
 }
 
+
+// ====================
+// Utility
+// ====================
+//
+
 // ====================
 // File loading
 // ====================
+//
+func loadChallenges() {
+	home, err := os.UserHomeDir()
+
+	if (err != nil) {
+		log.Fatal(err)
+	}
+
+	peacock_root_path := filepath.Join(home, "peacock", "contractdata")
+	
+	err = filepath.WalkDir(peacock_root_path, func(path string, dir fs.DirEntry, err error) error {
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		if !dir.IsDir() {
+			parent_dir := filepath.Base(filepath.Dir(path))
+			expected_name := "_" + parent_dir + "_CHALLENGES.json"
+
+			if dir.Name() == expected_name {
+				fmt.Println("File:", path)
+			}
+		}
+
+		return nil
+	})
+
+	if err != nil {
+		fmt.Printf("Error walking the path: %v\n", err)
+	}
+
+}
 
 func loadPlayerProfile(path string) (PlayerProfile, error) {
 	var profile PlayerProfile
@@ -155,6 +194,7 @@ func formatChallengeName(rawName string) string {
 // ====================
 
 func main() {
+	loadChallenges()
 	beforeProfile, err := loadPlayerProfile("progress-before.json")
 	if err != nil {
 		log.Fatal(err)
