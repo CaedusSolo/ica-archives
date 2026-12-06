@@ -68,11 +68,27 @@ type ChallengeItem struct {
 // ====================
 //
 
+func isDestinationChallengeFile(path string) bool {
+    parent_dir := filepath.Base(filepath.Dir(path))
+    expected_name := "_" + parent_dir + "_CHALLENGES.json"
+
+    return filepath.Base(path) == expected_name
+}
+
 // ====================
 // File loading
 // ====================
 //
-func loadChallenges() {
+func loadChallenges() map[string]ChallengeItem {
+	all_challenges := make(map[string]ChallengeItem)
+
+	excluded_dirs := map[string]bool{
+		"SNUG":     true,
+		"ARCADE":   true,
+		"FEATURED": true,
+		"GLOBAL":   true,
+		"SNIPER":   true,
+	}
 	home, err := os.UserHomeDir()
 
 	if (err != nil) {
@@ -86,12 +102,20 @@ func loadChallenges() {
 			log.Fatal(err)
 		}
 
-		if !dir.IsDir() {
-			parent_dir := filepath.Base(filepath.Dir(path))
-			expected_name := "_" + parent_dir + "_CHALLENGES.json"
+		if dir.IsDir() && excluded_dirs[dir.Name()] {
+			return filepath.SkipDir
+		}
 
-			if dir.Name() == expected_name {
-				fmt.Println("File:", path)
+		if !dir.IsDir() && isDestinationChallengeFile(path) {
+			challengeFile, err := loadChallengeFile(path)
+
+			if err != nil {
+				log.Fatal(err)
+			}
+
+			dest_lookup := buildChallengeLookup(challengeFile)
+			for id, challenge := range dest_lookup {
+				all_challenges[id] = challenge
 			}
 		}
 
@@ -102,6 +126,7 @@ func loadChallenges() {
 		fmt.Printf("Error walking the path: %v\n", err)
 	}
 
+	return all_challenges
 }
 
 func loadPlayerProfile(path string) (PlayerProfile, error) {
@@ -160,6 +185,7 @@ func compareProgression(before, after Objectives) []string {
 // Challenge definitions
 // ====================
 
+// for each challenge file, build a lookup of challenge ID -> challenge item
 func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 	lookup := make(map[string]ChallengeItem)
 
@@ -194,18 +220,14 @@ func formatChallengeName(rawName string) string {
 // ====================
 
 func main() {
-	loadChallenges()
+	all_challenges := loadChallenges()
+
 	beforeProfile, err := loadPlayerProfile("progress-before.json")
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	afterProfile, err := loadPlayerProfile("progress-after.json")
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	challengeFile, err := loadChallengeFile("_PARIS_CHALLENGES.json")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -220,11 +242,10 @@ func main() {
 		afterProfile.Extensions.ChallengeProgression,
 	)
 
-	challenge_lookup := buildChallengeLookup(challengeFile)
 	localization_lookup = buildLocalizationLookup(localizationFile)
 
 	for _, id := range diff {
-		if challenge, exists := challenge_lookup[id]; exists {
+		if challenge, exists := all_challenges[id]; exists {
 			formatted_name := formatChallengeName(challenge.Name)
 			fmt.Printf("[%s] %s\n", challenge.Category, formatted_name)
 		} else {
