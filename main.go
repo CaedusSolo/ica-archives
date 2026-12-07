@@ -13,6 +13,31 @@ import (
 
 var localization_lookup map[uint32]string
 
+var location_lookup = map[string]string {
+	"LOCATION_PARENT_ROCKY": "Ambrose Island",
+	"LOCATION_PARENT_BANGKOK": "Bangkok",
+	"LOCATION_PARENT_EDGY": "Berlin",
+	"LOCATION_PARENT_TRAPPED": "Carpathian Mountains",
+	"LOCATION_PARENT_WET": "Chongqing",
+	"LOCATION_PARENT_COLORADO": "Colorado",
+	"LOCATION_PARENT_ANCESTRAL": "Dartmoor",
+	"LOCATION_PARENT_GOLDEN": "Dubai",
+	"LOCATION_PARENT_ICA_FACILITY": "ICA Facility",
+	"LOCATION_PARENT_OPULENT": "Haven Island",
+	"LOCATION_PARENT_NEWZEALAND": "Hawke's Bay",
+	"LOCATION_PARENT_HOKKAIDO": "Hokkaido",
+	"LOCATION_PARENT_MARRAKECH": "Marrakesh",
+	"LOCATION_PARENT_ELEGANT": "Mendoza",
+	"LOCATION_PARENT_MIAMI": "Miami",
+	"LOCATION_PARENT_MUMBAI": "Mumbai",
+	"LOCATION_PARENT_GREEDY": "New York",
+	"LOCATION_PARENT_PARIS": "Paris",
+	"LOCATION_PARENT_COLOMBIA": "Santa Fortuna",
+	"LOCATION_PARENT_COASTAL_TOWN": "Sapienza",
+	"LOCATION_PARENT_NORTHSEA": "Isle of Sgail",
+	"LOCATION_PARENT_NORTHAMERICA": "Whittleton Creek",
+}
+
 // ====================
 // Models
 // ====================
@@ -61,6 +86,7 @@ type ChallengeItem struct {
 	Id   string
 	Name string
 	Category string
+	Location string
 }
 
 
@@ -74,6 +100,10 @@ func isDestinationChallengeFile(path string) bool {
     expected_name := "_" + parent_dir + "_CHALLENGES.json"
 
     return filepath.Base(path) == expected_name
+}
+
+func formatLocationName(rawLocation string) string {
+	return location_lookup[rawLocation]
 }
 
 // ====================
@@ -213,6 +243,7 @@ func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 	for _, group := range file.ChallengeGroup {
 		for _, challenge := range group.Challenges {
 			challenge.Category = group.Category
+			challenge.Location = formatLocationName(file.Metadata.Location)
 			lookup[challenge.Id] = challenge // populate lookup with challenge.Id as the key and challenge as the value
 		}
 	}
@@ -285,7 +316,7 @@ func main() {
 		for _, id := range diff {
 			if challenge, exists := all_challenges[id]; exists {
 				formatted_name := formatChallengeName(challenge.Name)
-				fmt.Printf("[%s] %s\n", challenge.Category, formatted_name)
+				fmt.Printf("Location: %s, [%s] %s\n", challenge.Location, challenge.Category, formatted_name)
 			} else {
 				fmt.Println(id)
 			}
