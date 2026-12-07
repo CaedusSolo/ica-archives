@@ -8,6 +8,7 @@ import (
 	"hash/crc32"
 	"io/fs"
 	"path/filepath"
+	"time"
 )
 
 var localization_lookup map[uint32]string
@@ -193,7 +194,7 @@ func compareProgression(before, after Objectives) []string {
 	var diff []string
 
 	for id, status := range after {
-		if status.Completed != before[id].Completed {
+		if status.Completed && !before[id].Completed {
 			diff = append(diff, id)
 		}
 	}
@@ -266,27 +267,31 @@ func main() {
 	}
 
 	fmt.Println("Monitoring: ", profile_path)
-	fmt.Println("Complete a mission, then hit Enter: ")
-	fmt.Scanln()
 
-	after_profile, err := loadPlayerProfile(profile_path)
-	if err != nil {
-		log.Fatal(err)
-	}
+	for {
+		time.Sleep(2 * time.Second)
 
-	diff := compareProgression(
-		before_profile.Extensions.ChallengeProgression,
-		after_profile.Extensions.ChallengeProgression,
-	)
-
-	fmt.Printf("Detected %d progression changes.\n", len(diff))
-
-	for _, id := range diff {
-		if challenge, exists := all_challenges[id]; exists {
-			formatted_name := formatChallengeName(challenge.Name)
-			fmt.Printf("[%s] %s\n", challenge.Category, formatted_name)
-		} else {
-			fmt.Println(id)
+		after_profile, err := loadPlayerProfile(profile_path)
+		if err != nil {
+			log.Println(err)
+			continue
 		}
+
+		diff := compareProgression(
+			before_profile.Extensions.ChallengeProgression,
+			after_profile.Extensions.ChallengeProgression,
+		)
+
+		for _, id := range diff {
+			if challenge, exists := all_challenges[id]; exists {
+				formatted_name := formatChallengeName(challenge.Name)
+				fmt.Printf("[%s] %s\n", challenge.Category, formatted_name)
+			} else {
+				fmt.Println(id)
+			}
+		}
+
+		before_profile = after_profile
 	}
+
 }
