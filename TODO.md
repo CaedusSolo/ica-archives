@@ -1,0 +1,43 @@
+Phase 1 — Core functionality
+- [x] Read and parse Peacock player profile
+- [x] Detect challenge completion diff automatically
+- [x] Support multiple destinations
+- [x] Resolve challenge names
+- [x] Resolve location name
+- [ ] Resolve mission names
+- [ ] Resolve challenge descriptions
+- [ ] Handle unknown challenges and missing localisation gracefully
+- [ ] Support multiple game modes
+- [ ] Automatically detect the Peacock installation path
+
+Phase 2 — Progression tracking
+- [ ] Display challenge descriptions and XP rewards
+- [ ] Display mastery progression for each destination
+- [ ] Display outstanding challenges
+- [ ] Display destination completion percentages
+- [ ] Display completion statistics by challenge category
+- [ ] Track unlocked and locked equipment
+- [ ] Display equipment unlock requirements
+- [ ] Track completed mission stories
+- [ ] Maintain challenge completion history
+- [ ] Track mission completion history
+
+Phase 3 — User interface
+- [ ] Desktop/web GUI
+- [ ] Destination overview dashboard
+- [ ] Search and filter challenges
+- [ ] Bookmark challenges
+- [ ] Create a personal challenge checklist
+- [ ] Display recently completed challenges
+- [ ] Desktop notifications for newly completed challenges
+- [ ] Application settings
+
+Phase 4 — Advanced functionality
+- [ ] Challenge planner
+- [ ] Challenge completion optimiser
+- [ ] Detect mutually exclusive challenge requirements
+- [ ] Recommend compatible challenges for a single playthrough
+- [ ] Recommend equipment and starting loadouts
+- [ ] Equipment unlock optimiser
+- [ ] Route planning
+- [ ] Interactive destination maps
