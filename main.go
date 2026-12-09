@@ -106,6 +106,16 @@ func formatLocationName(rawLocation string) string {
 	return location_lookup[rawLocation]
 }
 
+func loadJSON(path string, destination any) error {
+	content, err := os.ReadFile(path)
+	
+	if err != nil {
+		return err
+	}
+
+	return json.Unmarshal(content, destination)
+}
+
 // ====================
 // File loading
 // ====================
@@ -183,36 +193,24 @@ func findPlayerProfile() (string, error) {
 func loadPlayerProfile(path string) (PlayerProfile, error) {
 	var profile PlayerProfile
 
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return profile, err
-	}
+	err := loadJSON(path, &profile)
 
-	err = json.Unmarshal(content, &profile)
 	return profile, err
 }
 
 func loadChallengeFile(path string) (ChallengeFile, error) {
 	var challengeFile ChallengeFile
 
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return challengeFile, err
-	}
+	err := loadJSON(path, &challengeFile)
 
-	err = json.Unmarshal(content, &challengeFile)
 	return challengeFile, err
 }
 
 func loadLocalizationFile(path string) (LocalizationFile, error) {
 	var localizationFile LocalizationFile
 
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return localizationFile, err
-	}
-
-	err = json.Unmarshal(content, &localizationFile)
+	err := loadJSON(path, &localizationFile)
+	
 	return localizationFile, err
 }
 

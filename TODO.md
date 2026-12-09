@@ -4,11 +4,15 @@ Phase 1 — Core functionality
 - [x] Support multiple destinations
 - [x] Resolve challenge names
 - [x] Resolve location name
-- [ ] Resolve mission names
+- [ ] Resolve mission names (e.g. The Showstopper)
 - [ ] Resolve challenge descriptions
 - [ ] Handle unknown challenges and missing localisation gracefully
 - [ ] Support multiple game modes
 - [ ] Automatically detect the Peacock installation path
+- [ ] Support global challenges
+- [ ] Display incremental challenge progression (e.g. 14/17)
+- [ ] Track challenge completion rewards
+- [ ] Distinguish mission-specific, destination-specific and global challenges
 
 Phase 2 — Progression tracking
 - [ ] Display challenge descriptions and XP rewards
