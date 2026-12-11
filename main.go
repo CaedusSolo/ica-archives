@@ -3,38 +3,38 @@ package main
 import (
 	"encoding/json/v2"
 	"fmt"
-	"log"
-	"os"
 	"hash/crc32"
 	"io/fs"
+	"log"
+	"os"
 	"path/filepath"
 	"time"
 )
 
 var localization_lookup map[uint32]string
 
-var location_lookup = map[string]string {
-	"LOCATION_PARENT_ROCKY": "Ambrose Island",
-	"LOCATION_PARENT_BANGKOK": "Bangkok",
-	"LOCATION_PARENT_EDGY": "Berlin",
-	"LOCATION_PARENT_TRAPPED": "Carpathian Mountains",
-	"LOCATION_PARENT_WET": "Chongqing",
-	"LOCATION_PARENT_COLORADO": "Colorado",
-	"LOCATION_PARENT_ANCESTRAL": "Dartmoor",
-	"LOCATION_PARENT_GOLDEN": "Dubai",
+var location_lookup = map[string]string{
+	"LOCATION_PARENT_ROCKY":        "Ambrose Island",
+	"LOCATION_PARENT_BANGKOK":      "Bangkok",
+	"LOCATION_PARENT_EDGY":         "Berlin",
+	"LOCATION_PARENT_TRAPPED":      "Carpathian Mountains",
+	"LOCATION_PARENT_WET":          "Chongqing",
+	"LOCATION_PARENT_COLORADO":     "Colorado",
+	"LOCATION_PARENT_ANCESTRAL":    "Dartmoor",
+	"LOCATION_PARENT_GOLDEN":       "Dubai",
 	"LOCATION_PARENT_ICA_FACILITY": "ICA Facility",
-	"LOCATION_PARENT_OPULENT": "Haven Island",
-	"LOCATION_PARENT_NEWZEALAND": "Hawke's Bay",
-	"LOCATION_PARENT_HOKKAIDO": "Hokkaido",
-	"LOCATION_PARENT_MARRAKECH": "Marrakesh",
-	"LOCATION_PARENT_ELEGANT": "Mendoza",
-	"LOCATION_PARENT_MIAMI": "Miami",
-	"LOCATION_PARENT_MUMBAI": "Mumbai",
-	"LOCATION_PARENT_GREEDY": "New York",
-	"LOCATION_PARENT_PARIS": "Paris",
-	"LOCATION_PARENT_COLOMBIA": "Santa Fortuna",
+	"LOCATION_PARENT_OPULENT":      "Haven Island",
+	"LOCATION_PARENT_NEWZEALAND":   "Hawke's Bay",
+	"LOCATION_PARENT_HOKKAIDO":     "Hokkaido",
+	"LOCATION_PARENT_MARRAKECH":    "Marrakesh",
+	"LOCATION_PARENT_ELEGANT":      "Mendoza",
+	"LOCATION_PARENT_MIAMI":        "Miami",
+	"LOCATION_PARENT_MUMBAI":       "Mumbai",
+	"LOCATION_PARENT_GREEDY":       "New York",
+	"LOCATION_PARENT_PARIS":        "Paris",
+	"LOCATION_PARENT_COLOMBIA":     "Santa Fortuna",
 	"LOCATION_PARENT_COASTAL_TOWN": "Sapienza",
-	"LOCATION_PARENT_NORTHSEA": "Isle of Sgail",
+	"LOCATION_PARENT_NORTHSEA":     "Isle of Sgail",
 	"LOCATION_PARENT_NORTHAMERICA": "Whittleton Creek",
 }
 
@@ -73,7 +73,7 @@ type LocalizationItem struct {
 }
 
 type Metadata struct {
-	Location string
+	Location string `json:"location"`
 }
 
 type ChallengeGroup struct {
@@ -83,44 +83,51 @@ type ChallengeGroup struct {
 }
 
 type ChallengeItem struct {
-	Id   string
-	Name string
+	Id       string
+	Name     string
 	Category string
 	Location string
 }
 
-
-// ====================
+// ===================
 // Utility
 // ====================
 //
 
 func isDestinationChallengeFile(path string) bool {
-    parent_dir := filepath.Base(filepath.Dir(path))
-    expected_name := "_" + parent_dir + "_CHALLENGES.json"
+	parent_dir := filepath.Base(filepath.Dir(path))
+	expected_name := "_" + parent_dir + "_CHALLENGES.json"
 
-    return filepath.Base(path) == expected_name
+	return filepath.Base(path) == expected_name
 }
 
 func formatLocationName(rawLocation string) string {
-	return location_lookup[rawLocation]
+	if name, exists := location_lookup[rawLocation]; exists {
+		return name
+	}
+
+	return rawLocation
 }
 
 func loadJSON(path string, destination any) error {
 	content, err := os.ReadFile(path)
-	
 	if err != nil {
-		return err
+		return fmt.Errorf("reading %s: %w", path, err)
 	}
 
-	return json.Unmarshal(content, destination)
+	err = json.Unmarshal(content, destination)
+	if err != nil {
+		return fmt.Errorf("parsing %s: %w", path, err)
+	}
+
+	return nil
 }
 
 // ====================
 // File loading
 // ====================
-//
-func loadChallenges() map[string]ChallengeItem {
+
+func loadChallenges(home string) map[string]ChallengeItem {
 	all_challenges := make(map[string]ChallengeItem)
 
 	excluded_dirs := map[string]bool{
@@ -130,17 +137,13 @@ func loadChallenges() map[string]ChallengeItem {
 		"GLOBAL":   true,
 		"SNIPER":   true,
 	}
-	home, err := os.UserHomeDir()
-
-	if (err != nil) {
-		log.Fatal(err)
-	}
 
 	peacock_root_path := filepath.Join(home, "peacock", "contractdata")
-	
-	err = filepath.WalkDir(peacock_root_path, func(path string, dir fs.DirEntry, err error) error {
+
+	err := filepath.WalkDir(peacock_root_path, func(path string, dir fs.DirEntry, err error) error {
 		if err != nil {
-			log.Fatal(err)
+			log.Printf("Cannot access %s: %v", path, err)
+			return nil
 		}
 
 		if dir.IsDir() && excluded_dirs[dir.Name()] {
@@ -151,12 +154,14 @@ func loadChallenges() map[string]ChallengeItem {
 			challengeFile, err := loadChallengeFile(path)
 
 			if err != nil {
-				log.Fatal(err)
+				log.Printf("Cannot load challenge file: %v", err)
+				return nil
 			}
 
 			dest_lookup := buildChallengeLookup(challengeFile)
+
 			for id, challenge := range dest_lookup {
-				all_challenges[id] = challenge
+				all_challenges[id] = challenge // key: id, value: challenge into all_challenges
 			}
 		}
 
@@ -167,58 +172,75 @@ func loadChallenges() map[string]ChallengeItem {
 		fmt.Printf("Error walking the path: %v\n", err)
 	}
 
+	if len(all_challenges) == 0 {
+		log.Fatal("No challenges loaded. Terminating.")
+	}
+
 	return all_challenges
 }
 
-func findPlayerProfile() (string, error) {
-	home, err := os.UserHomeDir()
-    if err != nil {
-        return "", err
-    }
-
+func findPlayerProfile(home string) (string, error) {
 	pattern := filepath.Join(home, "peacock", "userdata", "users", "*.json")
 
 	profiles, err := filepath.Glob(pattern)
-    if err != nil {
-        return "", err
-    }
+	if err != nil {
+		return "", err
+	}
 
-    if len(profiles) == 0 {
-        return "", fmt.Errorf("no player profile found")
-    }
+	if len(profiles) == 0 {
+		return "", fmt.Errorf("no player profile found")
+	}
 
-    return profiles[0], nil
+	return profiles[0], nil
 }
 
 func loadPlayerProfile(path string) (PlayerProfile, error) {
 	var profile PlayerProfile
 
-	err := loadJSON(path, &profile)
+	if err := loadJSON(path, &profile); err != nil {
+		return profile, err
+	}
 
-	return profile, err
+	if profile.Extensions.ChallengeProgression == nil {
+		return profile, fmt.Errorf("missing challenge progression path in %s", path)
+	}
+
+	return profile, nil
 }
 
 func loadChallengeFile(path string) (ChallengeFile, error) {
 	var challengeFile ChallengeFile
 
-	err := loadJSON(path, &challengeFile)
+	if err := loadJSON(path, &challengeFile); err != nil {
+		return challengeFile, err
+	}
 
-	return challengeFile, err
+	if len(challengeFile.ChallengeGroup) == 0 {
+		return challengeFile, fmt.Errorf("No challenge groups loaded in %s", path)
+	}
+
+	return challengeFile, nil
 }
 
 func loadLocalizationFile(path string) (LocalizationFile, error) {
 	var localizationFile LocalizationFile
 
-	err := loadJSON(path, &localizationFile)
-	
-	return localizationFile, err
+	if err := loadJSON(path, &localizationFile); err != nil {
+		return localizationFile, err
+	}
+
+	if len(localizationFile.Data) == 0 {
+		return localizationFile, fmt.Errorf("No localization entries found in %s", path)
+	}
+
+	return localizationFile, nil
 }
 
 // ====================
 // Progression
 // ====================
 
-func compareProgression(before, after Objectives) []string {
+func newlyCompletedChallenges(before, after Objectives) []string {
 	var diff []string
 
 	for id, status := range after {
@@ -237,11 +259,12 @@ func compareProgression(before, after Objectives) []string {
 // for each challenge file, build a lookup of challenge ID -> challenge item
 func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 	lookup := make(map[string]ChallengeItem)
+	location := formatLocationName(file.Metadata.Location)
 
 	for _, group := range file.ChallengeGroup {
 		for _, challenge := range group.Challenges {
 			challenge.Category = group.Category
-			challenge.Location = formatLocationName(file.Metadata.Location)
+			challenge.Location = location
 			lookup[challenge.Id] = challenge // populate lookup with challenge.Id as the key and challenge as the value
 		}
 	}
@@ -250,7 +273,7 @@ func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 }
 
 func buildLocalizationLookup(file LocalizationFile) map[uint32]string {
-	lookup := make(map[uint32]string)
+	lookup := make(map[uint32]string, len(file.Data))
 
 	for _, entry := range file.Data {
 		lookup[entry.Hash] = entry.Text
@@ -276,7 +299,12 @@ func formatChallengeName(rawName string) string {
 // ====================
 
 func main() {
-	all_challenges := loadChallenges()
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	all_challenges := loadChallenges(home)
 
 	localizationFile, err := loadLocalizationFile("localization.json")
 	if err != nil {
@@ -285,7 +313,7 @@ func main() {
 
 	localization_lookup = buildLocalizationLookup(localizationFile)
 
-	profile_path, err := findPlayerProfile()
+	profile_path, err := findPlayerProfile(home)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -306,13 +334,14 @@ func main() {
 			continue
 		}
 
-		diff := compareProgression(
+		diff := newlyCompletedChallenges(
 			before_profile.Extensions.ChallengeProgression,
 			after_profile.Extensions.ChallengeProgression,
 		)
 
 		for _, id := range diff {
-			if challenge, exists := all_challenges[id]; exists {
+			challenge, exists := all_challenges[id]
+			if exists {
 				formatted_name := formatChallengeName(challenge.Name)
 				fmt.Printf("Location: %s, [%s] %s\n", challenge.Location, challenge.Category, formatted_name)
 			} else {
