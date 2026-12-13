@@ -38,6 +38,30 @@ var location_lookup = map[string]string{
 	"LOCATION_PARENT_NORTHAMERICA": "Whittleton Creek",
 }
 
+var mission_file_lookup = map[string]string {
+	"Paris": "THESHOWSTOPPER",
+	"Sapienza": "WORLDOFTOMORROW",
+	"Marrakesh": "AGILDEDCAGE",
+	"Bangkok": "CLUBTWENTYSEVEN",
+	"Colorado": "FREEDOMFIGHTERS",
+	"Hokkaido": "SITUSINVERSUS",
+	"Hawke's Bay": "NIGHTCALL",
+	"Miami": "THEFINISHLINE",
+	"Santa Fortuna": "THREEHEADEDSERPENT",
+	"Mumbai": "CHASINGAGHOST",
+	"Whittleton Creek": "ANOTHERLIFE",
+	"Ambrose Island": "SHADOWSINTHEWATER",
+	"Isle of Sgail": "THEARKSOCIETY",
+	"New York": "GOLDENHANDSHAKE",
+	"Haven Island": "THELASTRESORT",
+	"Dubai": "ONTOPOFTHEWORLD",
+	"Dartmoor": "DEATHINTHEFAMILY",
+	"Berlin": "APEXPREDATOR",
+	"Chongqing": "ENDOFANERA",
+	"Mendoza": "THEFAREWELL",
+	"Carpathian Mountains": "UNTOUCHABLE",
+}
+
 // ====================
 // Models
 // ====================
@@ -59,7 +83,7 @@ type ObjectiveStatus struct {
 type Objectives map[string]ObjectiveStatus
 
 type ChallengeFile struct {
-	Metadata       Metadata         `json:"meta"`
+	Metadata       ChallengeMetadata         `json:"meta"`
 	ChallengeGroup []ChallengeGroup `json:"groups"`
 }
 
@@ -72,7 +96,7 @@ type LocalizationItem struct {
 	Text string `json:"text"`
 }
 
-type Metadata struct {
+type ChallengeMetadata struct {
 	Location string `json:"location"`
 }
 
@@ -87,6 +111,14 @@ type ChallengeItem struct {
 	Name     string
 	Category string
 	Location string
+}
+
+type MissionFile struct {
+	Metadata MissionMetadata
+}
+
+type MissionMetadata struct {
+	Title string
 }
 
 // ===================
@@ -236,6 +268,58 @@ func loadLocalizationFile(path string) (LocalizationFile, error) {
 	return localizationFile, nil
 }
 
+func loadMissions(home string) map[string]string {
+	mission_lookup := make(map[string]string)
+
+    peacock_root_path := filepath.Join(
+        home, "peacock", "contractdata",
+    )
+
+	for location, file_name := range mission_file_lookup {
+		pattern := filepath.Join(peacock_root_path, "*", file_name + ".json")
+
+        paths, err := filepath.Glob(pattern)
+
+		if err != nil {
+            log.Printf("Cannot search for mission %s: %v", file_name, err)
+            continue
+		}
+
+        if len(paths) != 1 {
+            log.Printf("Expected one mission file for %s, found %d",
+                location, len(paths))
+            continue
+		}
+
+		missionFile, err := loadMissionFile(paths[0])
+
+		if err != nil {
+			log.Println(err)
+			continue
+		}
+
+		mission_lookup[location] = resolveLocalization(missionFile.Metadata.Title)
+	}
+
+	return mission_lookup // key: location name, value: mission title (eg Paris: The Showstopper)
+}
+
+func loadMissionFile(path string) (MissionFile, error) {
+    var missionFile MissionFile
+
+    if err := loadJSON(path, &missionFile); err != nil {
+        return missionFile, err
+    }
+
+    if missionFile.Metadata.Title == "" {
+        return missionFile, fmt.Errorf(
+            "no mission title found in %s", path,
+        )
+    }
+
+    return missionFile, nil
+}
+
 // ====================
 // Progression
 // ====================
@@ -282,7 +366,7 @@ func buildLocalizationLookup(file LocalizationFile) map[uint32]string {
 	return lookup
 }
 
-func formatChallengeName(rawName string) string {
+func resolveLocalization(rawName string) string {
 	hash := crc32.ChecksumIEEE([]byte(rawName))
 
 	name, exists := localization_lookup[hash]
@@ -313,6 +397,12 @@ func main() {
 
 	localization_lookup = buildLocalizationLookup(localizationFile)
 
+	mission_lookup := loadMissions(home)
+	// pass formatted location name to mission lookup
+	// read the corresponding json file defined in mission lookup
+	// get the UI_CHALLENGES_XXX Metadata.Title value
+	// pass this value to resolve localization
+	//
 	profile_path, err := findPlayerProfile(home)
 	if err != nil {
 		log.Fatal(err)
@@ -342,8 +432,10 @@ func main() {
 		for _, id := range diff {
 			challenge, exists := all_challenges[id]
 			if exists {
-				formatted_name := formatChallengeName(challenge.Name)
-				fmt.Printf("Location: %s, [%s] %s\n", challenge.Location, challenge.Category, formatted_name)
+				formatted_name := resolveLocalization(challenge.Name)
+				mission_name := mission_lookup[challenge.Location]
+
+				fmt.Printf("Mission Name: %s, Location: %s, [%s] %s\n", mission_name, challenge.Location, challenge.Category, formatted_name)
 			} else {
 				fmt.Println(id)
 			}
