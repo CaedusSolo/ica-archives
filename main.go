@@ -74,11 +74,7 @@ func main() {
 	localization_lookup = buildLocalizationLookup(localizationFile)
 
 	mission_lookup := loadMissions(home)
-	// pass formatted location name to mission lookup
-	// read the corresponding json file defined in mission lookup
-	// get the UI_CHALLENGES_XXX Metadata.Title value
-	// pass this value to resolve localization
-	//
+
 	profile_path, err := findPlayerProfile(home)
 	if err != nil {
 		log.Fatal(err)
