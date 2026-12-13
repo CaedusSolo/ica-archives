@@ -105,9 +105,10 @@ func main() {
 			challenge, exists := all_challenges[id]
 			if exists {
 				formatted_name := resolveLocalization(challenge.Name)
+				challenge_description := stripListTags(resolveLocalization(challenge.Description))
 				mission_name := mission_lookup[challenge.Location]
 
-				fmt.Printf("Mission Name: %s, Location: %s, [%s] %s\n", mission_name, challenge.Location, challenge.Category, formatted_name)
+				fmt.Printf("Mission Name: %s, Location: %s, [%s] %s, Description: %s\n", mission_name, challenge.Location, challenge.Category, formatted_name, challenge_description)
 			} else {
 				fmt.Println(id)
 			}

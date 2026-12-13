@@ -42,6 +42,7 @@ type ChallengeGroup struct {
 type ChallengeItem struct {
 	Id       string
 	Name     string
+	Description string
 	Category string
 	Location string
 }
