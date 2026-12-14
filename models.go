@@ -34,7 +34,7 @@ type ChallengeFile struct {
 }
 
 type ChallengeMetadata struct {
-	Location string `json:"location"`
+	Location string `json:"Location"`
 }
 
 type ChallengeGroup struct {

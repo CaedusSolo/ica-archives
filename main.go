@@ -5,6 +5,8 @@ import (
 	"log"
 	"os"
 	"time"
+	"flag"
+	"path/filepath"
 )
 
 var localization_lookup map[uint32]string
@@ -59,6 +61,9 @@ var mission_file_lookup = map[string]string{
 }
 
 func main() {
+	test_mode := flag.Bool("test", false, "Enable test mode")
+	flag.Parse()
+
 	home, err := os.UserHomeDir()
 	if err != nil {
 		log.Fatal(err)
@@ -75,9 +80,21 @@ func main() {
 
 	mission_lookup := loadMissions(home)
 
-	profile_path, err := findPlayerProfile(home)
-	if err != nil {
-		log.Fatal(err)
+	// fmt.Println(stripListTags(resolveLocalization("UI_CHALLENGES_PEACOCK_47_SILENT_ASSASSIN_SUIT_DIFFICULTY_EASY_DESC")))
+
+	var profile_path string
+
+	if *test_mode {
+		profile_path = filepath.Join(
+			home, "peacock-test", "userdata", "users",
+			"c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
+		)
+	} else {
+		profile_path, err = findPlayerProfile(home)
+
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	before_profile, err := loadPlayerProfile(profile_path)
@@ -119,7 +136,7 @@ func main() {
 				}
 
 				fmt.Printf(
-					"Mission Name: %s, Location: %s, [%s] %s, Description: %s\n, XP: %d",
+					"Mission Name: %s, Location: %s, [%s] %s, Description: %s, XP: %d\n",
 					mission_name,
 					challenge_location,
 					challenge.Category,
