@@ -7,6 +7,7 @@ import (
 	"time"
 	"flag"
 	"path/filepath"
+	"github.com/fatih/color"
 )
 
 var localization_lookup map[uint32]string
@@ -135,15 +136,13 @@ func main() {
 					challenge_location = "Global"
 				}
 
-				fmt.Printf(
-					"Mission Name: %s, Location: %s, [%s] %s, Description: %s, XP: %d\n",
-					mission_name,
-					challenge_location,
-					challenge.Category,
-					formatted_name,
-					challenge_description,
-					challenge.Rewards.MasteryXP,
-				)
+				fmt.Printf("%-12s %s\n", "Completed:", color.GreenString(formatted_name))
+				fmt.Printf("%-12s %s\n", "Description:", challenge_description)
+				fmt.Printf("%-12s %s\n", "Mission:", color.CyanString(mission_name))
+				fmt.Printf("%-12s %s\n", "Location:", challenge_location)
+				fmt.Printf("%-12s %s\n", "Category:", color.YellowString(challenge.Category))
+				fmt.Printf("%-12s %s\n\n", "Mastery XP:", color.MagentaString("%d", challenge.Rewards.MasteryXP))
+				
 			} else {
 				fmt.Println(id)
 			}
