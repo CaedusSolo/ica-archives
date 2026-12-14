@@ -14,7 +14,6 @@ func loadChallenges(home string) map[string]ChallengeItem {
 		"SNUG":     true,
 		"ARCADE":   true,
 		"FEATURED": true,
-		"GLOBAL":   true,
 		"SNIPER":   true,
 	}
 
@@ -30,7 +29,8 @@ func loadChallenges(home string) map[string]ChallengeItem {
 			return filepath.SkipDir
 		}
 
-		if !dir.IsDir() && isDestinationChallengeFile(path) {
+		if !dir.IsDir() && (isDestinationChallengeFile(path) || isClassicChallengeFile(path)) {
+
 			challengeFile, err := loadChallengeFile(path)
 
 			if err != nil {
@@ -94,4 +94,8 @@ func isDestinationChallengeFile(path string) bool {
 	expected_name := "_" + parent_dir + "_CHALLENGES.json"
 
 	return filepath.Base(path) == expected_name
+}
+
+func isClassicChallengeFile(path string) bool {
+	return filepath.Base(path) == "_CLASSIC_CHALLENGES.json"
 }

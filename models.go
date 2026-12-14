@@ -40,11 +40,12 @@ type ChallengeGroup struct {
 }
 
 type ChallengeItem struct {
-	Id       string
-	Name     string
+	Id          string
+	Name        string
 	Description string
-	Category string
-	Location string
+	Type        string
+	Category    string
+	Location    string
 }
 
 // ====================

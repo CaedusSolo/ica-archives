@@ -103,12 +103,29 @@ func main() {
 
 		for _, id := range diff {
 			challenge, exists := all_challenges[id]
+
 			if exists {
 				formatted_name := resolveLocalization(challenge.Name)
-				challenge_description := stripListTags(resolveLocalization(challenge.Description))
+				challenge_description := stripListTags(
+					resolveLocalization(challenge.Description),
+				)
+
+				challenge_location := challenge.Location
 				mission_name := mission_lookup[challenge.Location]
 
-				fmt.Printf("Mission Name: %s, Location: %s, [%s] %s, Description: %s\n", mission_name, challenge.Location, challenge.Category, formatted_name, challenge_description)
+				if challenge.Type == "global" {
+					mission_name = "Global"
+					challenge_location = "Global"
+				}
+
+				fmt.Printf(
+					"Mission Name: %s, Location: %s, [%s] %s, Description: %s\n",
+					mission_name,
+					challenge_location,
+					challenge.Category,
+					formatted_name,
+					challenge_description,
+				)
 			} else {
 				fmt.Println(id)
 			}
