@@ -20,6 +20,10 @@ type ObjectiveStatus struct {
 
 type Objectives map[string]ObjectiveStatus
 
+type Rewards struct {
+	MasteryXP int
+}
+
 // ====================
 // Challenge models
 // ====================
@@ -46,6 +50,7 @@ type ChallengeItem struct {
 	Type        string
 	Category    string
 	Location    string
+	Rewards     Rewards
 }
 
 // ====================

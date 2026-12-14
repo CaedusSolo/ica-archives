@@ -119,12 +119,13 @@ func main() {
 				}
 
 				fmt.Printf(
-					"Mission Name: %s, Location: %s, [%s] %s, Description: %s\n",
+					"Mission Name: %s, Location: %s, [%s] %s, Description: %s\n, XP: %d",
 					mission_name,
 					challenge_location,
 					challenge.Category,
 					formatted_name,
 					challenge_description,
+					challenge.Rewards.MasteryXP,
 				)
 			} else {
 				fmt.Println(id)

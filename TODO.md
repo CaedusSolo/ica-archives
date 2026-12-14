@@ -7,9 +7,10 @@ Phase 1 — Core functionality
 - [x] Resolve main mission names (e.g. The Showstopper)
 - [x] Resolve challenge descriptions
 - [x] Handle unknown challenges and missing localisation gracefully
-- [ ] Support multiple game modes
 - [x] Support global classic challenges
+- [x] Display XP for each challenge
 - [ ] Support global challenges
+- [ ] Support multiple game modes
 - [ ] Display incremental challenge progression (e.g. 14/17)
 - [ ] Track challenge completion rewards
 - [ ] Distinguish mission-specific, destination-specific and global challenges
