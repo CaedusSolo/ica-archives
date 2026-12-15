@@ -22,8 +22,8 @@ func loadJSON(path string, destination any) error {
 }
 
 func stripListTags(desc string) string {
-    desc = strings.ReplaceAll(desc, "<li>", "")
-    desc = strings.ReplaceAll(desc, "</li>", " ")
+	desc = strings.ReplaceAll(desc, "<li>", "")
+	desc = strings.ReplaceAll(desc, "</li>", " ")
 
-    return strings.TrimSpace(desc)
+	return strings.TrimSpace(desc)
 }

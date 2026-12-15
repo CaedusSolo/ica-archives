@@ -1,20 +1,21 @@
 package main
 
 import (
+	"flag"
 	"fmt"
+	"github.com/fatih/color"
 	"log"
 	"os"
-	"time"
-	"flag"
 	"path/filepath"
-	"github.com/fatih/color"
+	"time"
 )
+
 var (
-    completed_color = color.RGB(80, 220, 120)
+	completed_color   = color.RGB(80, 220, 120)
 	description_color = color.RGB(255, 165, 0)
-    mission_color   = color.RGB(100, 180, 255)
-    category_color  = color.RGB(255, 195, 80)
-    xp_color        = color.RGB(190, 130, 255)
+	mission_color     = color.RGB(100, 180, 255)
+	category_color    = color.RGB(255, 195, 80)
+	xp_color          = color.RGB(190, 130, 255)
 )
 
 var localization_lookup map[uint32]string
@@ -45,116 +46,135 @@ var location_lookup = map[string]string{
 }
 
 var mission_file_lookup = map[string]string{
-	"Paris":                "THESHOWSTOPPER",
-	"Sapienza":             "WORLDOFTOMORROW",
-	"Marrakesh":            "AGILDEDCAGE",
-	"Bangkok":              "CLUBTWENTYSEVEN",
-	"Colorado":             "FREEDOMFIGHTERS",
-	"Hokkaido":             "SITUSINVERSUS",
-	"Hawke's Bay":          "NIGHTCALL",
-	"Miami":                "THEFINISHLINE",
-	"Santa Fortuna":        "THREEHEADEDSERPENT",
-	"Mumbai":               "CHASINGAGHOST",
-	"Whittleton Creek":     "ANOTHERLIFE",
-	"Ambrose Island":       "SHADOWSINTHEWATER",
-	"Isle of Sgail":        "THEARKSOCIETY",
-	"New York":             "GOLDENHANDSHAKE",
-	"Haven Island":         "THELASTRESORT",
-	"Dubai":                "ONTOPOFTHEWORLD",
-	"Dartmoor":             "DEATHINTHEFAMILY",
-	"Berlin":               "APEXPREDATOR",
-	"Chongqing":            "ENDOFANERA",
-	"Mendoza":              "THEFAREWELL",
-	"Carpathian Mountains": "UNTOUCHABLE",
+	"00000000-0000-0000-0000-000000000200": "THESHOWSTOPPER",
+	"00000000-0000-0000-0000-000000000600": "WORLDOFTOMORROW",
+	"00000000-0000-0000-0000-000000000400": "AGILDEDCAGE",
+	"db341d9f-58a4-411d-be57-0bc4ed85646b": "CLUBTWENTYSEVEN",
+	"42bac555-bbb9-429d-a8ce-f1ffdf94211c": "FREEDOMFIGHTERS",
+	"0e81a82e-b409-41e9-9e3b-5f82e57f7a12": "SITUSINVERSUS",
+	"c65019e5-43a8-4a33-8a2a-84c750a5eeb3": "NIGHTCALL",
+	"c1d015b4-be08-4e44-808e-ada0f387656f": "THEFINISHLINE",
+	"422519be-ed2e-44df-9dac-18f739d44fd9": "THREEHEADEDSERPENT",
+	"0fad48d7-3d0f-4c66-8605-6cbe9c3a46d7": "CHASINGAGHOST",
+	"82f55837-e26c-41bf-bc6e-fa97b7981fbc": "ANOTHERLIFE",
+	"b2aac100-dfc7-4f85-b9cd-528114436f6c": "SHADOWSINTHEWATER",
+	"0d225edf-40cd-4f20-a30f-b62a373801d3": "THEARKSOCIETY",
+	"7a03a97d-238c-48bd-bda0-e5f279569cce": "GOLDENHANDSHAKE",
+	"095261b5-e15b-4ca1-9bb7-001fb85c5aaa": "THELASTRESORT",
+	"7d85f2b0-80ca-49be-a2b7-d56f67faf252": "ONTOPOFTHEWORLD",
+	"755984a8-fb0b-4673-8637-95cfe7d34e0f": "DEATHINTHEFAMILY",
+	"ebcd14b2-0786-4ceb-a2a4-e771f60d0125": "APEXPREDATOR",
+	"3d0cbb8c-2a80-442a-896b-fea00e98768c": "ENDOFANERA",
+	"d42f850f-ca55-4fc9-9766-8c6a2b5c3129": "THEFAREWELL",
+	"a3e19d55-64a6-4282-bb3c-d18c3f3e6e29": "UNTOUCHABLE",
 }
 
 func main() {
-	test_mode := flag.Bool("test", false, "Enable test mode")
-	flag.Parse()
+    test_mode := flag.Bool("test", false, "Enable test mode")
+    flag.Parse()
 
-	home, err := os.UserHomeDir()
-	if err != nil {
-		log.Fatal(err)
-	}
+    home, err := os.UserHomeDir()
+    if err != nil {
+        log.Fatal(err)
+    }
 
-	all_challenges := loadChallenges(home)
+    all_challenges := loadChallenges(home)
 
-	localizationFile, err := loadLocalizationFile("localization.json")
-	if err != nil {
-		log.Fatal(err)
-	}
+    localizationFile, err := loadLocalizationFile("localization.json")
+    if err != nil {
+        log.Fatal(err)
+    }
 
-	localization_lookup = buildLocalizationLookup(localizationFile)
+    localization_lookup = buildLocalizationLookup(localizationFile)
 
-	mission_lookup := loadMissions(home)
+    mission_lookup := loadMissions(home)
 
-	// fmt.Println(stripListTags(resolveLocalization("UI_CHALLENGES_PEACOCK_47_SILENT_ASSASSIN_SUIT_DIFFICULTY_EASY_DESC")))
+    var profile_path string
 
-	var profile_path string
+    if *test_mode {
+        profile_path = filepath.Join(
+            home, "peacock-test", "userdata", "users",
+            "c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
+        )
+    } else {
+        profile_path, err = findPlayerProfile(home)
 
-	if *test_mode {
-		profile_path = filepath.Join(
-			home, "peacock-test", "userdata", "users",
-			"c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
-		)
-	} else {
-		profile_path, err = findPlayerProfile(home)
+        if err != nil {
+            log.Fatal(err)
+        }
+    }
 
-		if err != nil {
-			log.Fatal(err)
-		}
-	}
+    before_profile, err := loadPlayerProfile(profile_path)
+    if err != nil {
+        log.Fatal(err)
+    }
 
-	before_profile, err := loadPlayerProfile(profile_path)
-	if err != nil {
-		log.Fatal(err)
-	}
+    fmt.Println("Monitoring: ", profile_path)
 
-	fmt.Println("Monitoring: ", profile_path)
-	for {
-		time.Sleep(2 * time.Second)
+    for {
+        time.Sleep(2 * time.Second)
 
-		after_profile, err := loadPlayerProfile(profile_path)
-		if err != nil {
-			log.Println(err)
-			continue
-		}
+        after_profile, err := loadPlayerProfile(profile_path)
+        if err != nil {
+            log.Println(err)
+            continue
+        }
 
-		diff := newlyCompletedChallenges(
-			before_profile.Extensions.ChallengeProgression,
-			after_profile.Extensions.ChallengeProgression,
-		)
+        diff := newlyCompletedChallenges(
+            before_profile.Extensions.ChallengeProgression,
+            after_profile.Extensions.ChallengeProgression,
+        )
 
-		for _, id := range diff {
-			challenge, exists := all_challenges[id]
+        for _, id := range diff {
+            challenge, exists := all_challenges[id]
 
-			if exists {
-				formatted_name := resolveLocalization(challenge.Name)
-				challenge_description := stripListTags(
-					resolveLocalization(challenge.Description),
-				)
+            if exists {
+                formatted_name := resolveLocalization(challenge.Name)
 
-				challenge_location := challenge.Location
-				mission_name := mission_lookup[challenge.Location]
+                challenge_description := stripListTags(
+                    resolveLocalization(challenge.Description),
+                )
 
-				if challenge.Type == "global" {
-					mission_name = "Global"
-					challenge_location = "Global"
-				}
+                challenge_location := challenge.Location
+                mission_name := "Unknown"
 
-				fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
-				fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
-				fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
-				fmt.Printf("%-12s %s\n", "Location:", challenge_location)
-				fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
-				fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
-				
-			} else {
-				fmt.Println(id)
-			}
-		}
+                switch challenge.Type {
 
-		before_profile = after_profile
-	}
+                case "contract":
+                    for _, contract_id := range challenge.InclusionData.ContractIds {
+                        mission, exists := mission_lookup[contract_id]
 
+                        if exists {
+                            mission_name = mission.Title
+                            break
+                        }
+                    }
+
+                case "location":
+                    for _, mission := range mission_lookup {
+                        if challenge.LocationId == mission.Location {
+                            mission_name = mission.Title
+                            break
+                        }
+                    }
+
+                case "global":
+                    mission_name = "Global"
+                    challenge_location = "Global"
+                }
+
+                fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
+                fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
+                fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
+                fmt.Printf("%-12s %s\n", "Location:", challenge_location)
+                fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
+                fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
+
+            } else {
+                fmt.Println(id)
+            }
+        }
+
+        before_profile = after_profile
+    }
 }

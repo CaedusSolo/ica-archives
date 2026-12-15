@@ -6,40 +6,50 @@ import (
 	"path/filepath"
 )
 
-func loadMissions(home string) map[string]string {
-	mission_lookup := make(map[string]string)
+func loadMissions(home string) map[string]MissionMetadata {
+    mission_lookup := make(map[string]MissionMetadata)
 
-	peacock_root_path := filepath.Join(
-		home, "peacock", "contractdata",
-	)
+    peacock_root_path := filepath.Join(
+        home, "peacock", "contractdata",
+    )
 
-	for location, file_name := range mission_file_lookup {
-		pattern := filepath.Join(peacock_root_path, "*", file_name+".json")
+    for contract_id, file_name := range mission_file_lookup {
+        pattern := filepath.Join(peacock_root_path, "*", file_name+".json")
 
-		paths, err := filepath.Glob(pattern)
+        paths, err := filepath.Glob(pattern)
 
-		if err != nil {
-			log.Printf("Cannot search for mission %s: %v", file_name, err)
-			continue
-		}
+        if err != nil {
+            log.Printf("Cannot search for mission %s: %v", file_name, err)
+            continue
+        }
 
-		if len(paths) != 1 {
-			log.Printf("Expected one mission file for %s, found %d",
-				location, len(paths))
-			continue
-		}
+        if len(paths) != 1 {
+            log.Printf("Expected one mission file for %s, found %d",
+                file_name, len(paths))
+            continue
+        }
 
-		missionFile, err := loadMissionFile(paths[0])
+        missionFile, err := loadMissionFile(paths[0])
 
-		if err != nil {
-			log.Println(err)
-			continue
-		}
+        if err != nil {
+            log.Println(err)
+            continue
+        }
 
-		mission_lookup[location] = resolveLocalization(missionFile.Metadata.Title)
-	}
+        mission := missionFile.Metadata
 
-	return mission_lookup // key: location name, value: mission title (eg Paris: The Showstopper)
+        if mission.Id != contract_id {
+            log.Printf("Contract ID mismatch for %s: expected %s, found %s",
+                file_name, contract_id, mission.Id)
+            continue
+        }
+
+        mission.Title = resolveLocalization(mission.Title)
+
+        mission_lookup[mission.Id] = mission
+    }
+
+    return mission_lookup // key: contract ID, value: mission metadata
 }
 
 func loadMissionFile(path string) (MissionFile, error) {

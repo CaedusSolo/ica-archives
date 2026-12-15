@@ -24,6 +24,10 @@ type Rewards struct {
 	MasteryXP int
 }
 
+type InclusionData struct {
+	ContractIds []string
+}
+
 // ====================
 // Challenge models
 // ====================
@@ -44,13 +48,15 @@ type ChallengeGroup struct {
 }
 
 type ChallengeItem struct {
-	Id          string
-	Name        string
-	Description string
-	Type        string
-	Category    string
-	Location    string
-	Rewards     Rewards
+	Id            string
+	Name          string
+	Description   string
+	Type          string
+	Category      string
+	Location      string
+	LocationId string
+	Rewards       Rewards
+	InclusionData InclusionData
 }
 
 // ====================
@@ -62,7 +68,10 @@ type MissionFile struct {
 }
 
 type MissionMetadata struct {
-	Title string
+	Id       string
+	Title    string
+	Location string
+	Type     string
 }
 
 // ====================
