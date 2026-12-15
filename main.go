@@ -9,6 +9,13 @@ import (
 	"path/filepath"
 	"github.com/fatih/color"
 )
+var (
+    completed_color = color.RGB(80, 220, 120)
+	description_color = color.RGB(255, 165, 0)
+    mission_color   = color.RGB(100, 180, 255)
+    category_color  = color.RGB(255, 195, 80)
+    xp_color        = color.RGB(190, 130, 255)
+)
 
 var localization_lookup map[uint32]string
 
@@ -104,7 +111,6 @@ func main() {
 	}
 
 	fmt.Println("Monitoring: ", profile_path)
-
 	for {
 		time.Sleep(2 * time.Second)
 
@@ -136,12 +142,12 @@ func main() {
 					challenge_location = "Global"
 				}
 
-				fmt.Printf("%-12s %s\n", "Completed:", color.GreenString(formatted_name))
-				fmt.Printf("%-12s %s\n", "Description:", challenge_description)
-				fmt.Printf("%-12s %s\n", "Mission:", color.CyanString(mission_name))
+				fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
+				fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
+				fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
 				fmt.Printf("%-12s %s\n", "Location:", challenge_location)
-				fmt.Printf("%-12s %s\n", "Category:", color.YellowString(challenge.Category))
-				fmt.Printf("%-12s %s\n\n", "Mastery XP:", color.MagentaString("%d", challenge.Rewards.MasteryXP))
+				fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
+				fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
 				
 			} else {
 				fmt.Println(id)
