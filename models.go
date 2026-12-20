@@ -54,7 +54,7 @@ type ChallengeItem struct {
 	Type          string
 	Category      string
 	Location      string
-	LocationId string
+	LocationId    string
 	Rewards       Rewards
 	InclusionData InclusionData
 }

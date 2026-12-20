@@ -40,7 +40,7 @@ var location_lookup = map[string]string{
 	"LOCATION_PARENT_GREEDY":       "New York",
 	"LOCATION_PARENT_PARIS":        "Paris",
 	"LOCATION_PARENT_COLOMBIA":     "Santa Fortuna",
-	"LOCATION_PARENT_COASTAL_TOWN": "Sapienza",
+	"LOCATION_PARENT_COASTALTOWN":  "Sapienza",
 	"LOCATION_PARENT_NORTHSEA":     "Isle of Sgail",
 	"LOCATION_PARENT_NORTHAMERICA": "Whittleton Creek",
 }
@@ -70,111 +70,111 @@ var mission_file_lookup = map[string]string{
 }
 
 func main() {
-    test_mode := flag.Bool("test", false, "Enable test mode")
-    flag.Parse()
+	test_mode := flag.Bool("test", false, "Enable test mode")
+	flag.Parse()
 
-    home, err := os.UserHomeDir()
-    if err != nil {
-        log.Fatal(err)
-    }
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    all_challenges := loadChallenges(home)
+	all_challenges := loadChallenges(home)
 
-    localizationFile, err := loadLocalizationFile("localization.json")
-    if err != nil {
-        log.Fatal(err)
-    }
+	localizationFile, err := loadLocalizationFile("localization.json")
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    localization_lookup = buildLocalizationLookup(localizationFile)
+	localization_lookup = buildLocalizationLookup(localizationFile)
 
-    mission_lookup := loadMissions(home)
+	mission_lookup := loadMissions(home)
 
-    var profile_path string
+	var profile_path string
 
-    if *test_mode {
-        profile_path = filepath.Join(
-            home, "peacock-test", "userdata", "users",
-            "c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
-        )
-    } else {
-        profile_path, err = findPlayerProfile(home)
+	if *test_mode {
+		profile_path = filepath.Join(
+			home, "peacock-test", "userdata", "users",
+			"c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
+		)
+	} else {
+		profile_path, err = findPlayerProfile(home)
 
-        if err != nil {
-            log.Fatal(err)
-        }
-    }
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 
-    before_profile, err := loadPlayerProfile(profile_path)
-    if err != nil {
-        log.Fatal(err)
-    }
+	before_profile, err := loadPlayerProfile(profile_path)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    fmt.Println("Monitoring: ", profile_path)
+	fmt.Println("Monitoring: ", profile_path)
 
-    for {
-        time.Sleep(2 * time.Second)
+	for {
+		time.Sleep(2 * time.Second)
 
-        after_profile, err := loadPlayerProfile(profile_path)
-        if err != nil {
-            log.Println(err)
-            continue
-        }
+		after_profile, err := loadPlayerProfile(profile_path)
+		if err != nil {
+			log.Println(err)
+			continue
+		}
 
-        diff := newlyCompletedChallenges(
-            before_profile.Extensions.ChallengeProgression,
-            after_profile.Extensions.ChallengeProgression,
-        )
+		diff := newlyCompletedChallenges(
+			before_profile.Extensions.ChallengeProgression,
+			after_profile.Extensions.ChallengeProgression,
+		)
 
-        for _, id := range diff {
-            challenge, exists := all_challenges[id]
+		for _, id := range diff {
+			challenge, exists := all_challenges[id]
 
-            if exists {
-                formatted_name := resolveLocalization(challenge.Name)
+			if exists {
+				formatted_name := resolveLocalization(challenge.Name)
 
-                challenge_description := stripListTags(
-                    resolveLocalization(challenge.Description),
-                )
+				challenge_description := stripListTags(
+					resolveLocalization(challenge.Description),
+				)
 
-                challenge_location := challenge.Location
-                mission_name := "Unknown"
+				challenge_location := challenge.Location
+				mission_name := "Unknown"
 
-                switch challenge.Type {
+				switch challenge.Type {
 
-                case "contract":
-                    for _, contract_id := range challenge.InclusionData.ContractIds {
-                        mission, exists := mission_lookup[contract_id]
+				case "contract":
+					for _, contract_id := range challenge.InclusionData.ContractIds {
+						mission, exists := mission_lookup[contract_id]
 
-                        if exists {
-                            mission_name = mission.Title
-                            break
-                        }
-                    }
+						if exists {
+							mission_name = mission.Title
+							break
+						}
+					}
 
-                case "location":
-                    for _, mission := range mission_lookup {
-                        if challenge.LocationId == mission.Location {
-                            mission_name = mission.Title
-                            break
-                        }
-                    }
+				case "location":
+					for _, mission := range mission_lookup {
+						if challenge.LocationId == mission.Location {
+							mission_name = mission.Title
+							break
+						}
+					}
 
-                case "global":
-                    mission_name = "Global"
-                    challenge_location = "Global"
-                }
+				case "global":
+					mission_name = "Global"
+					challenge_location = "Global"
+				}
 
-                fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
-                fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
-                fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
-                fmt.Printf("%-12s %s\n", "Location:", challenge_location)
-                fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
-                fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
+				fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
+				fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
+				fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
+				fmt.Printf("%-12s %s\n", "Location:", challenge_location)
+				fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
+				fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
 
-            } else {
-                fmt.Println(id)
-            }
-        }
+			} else {
+				fmt.Println(id)
+			}
+		}
 
-        before_profile = after_profile
-    }
+		before_profile = after_profile
+	}
 }

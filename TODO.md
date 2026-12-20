@@ -16,7 +16,7 @@ Phase 1 — Core functionality
 - [ ] Distinguish mission-specific, destination-specific and global challenges
 
 Phase 2 — Progression tracking
-- [ ] Display challenge descriptions and XP rewards
+- [x] Display challenge descriptions and XP rewards
 - [ ] Display mastery progression for each destination
 - [ ] Display outstanding challenges
 - [ ] Display destination completion percentages
