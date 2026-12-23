@@ -14,8 +14,10 @@ var (
 	completed_color   = color.RGB(80, 220, 120)
 	description_color = color.RGB(255, 165, 0)
 	mission_color     = color.RGB(100, 180, 255)
+	location_color    = color.RGB(166, 3, 3)
 	category_color    = color.RGB(255, 195, 80)
 	xp_color          = color.RGB(190, 130, 255)
+	progression_color = color.RGB(66, 245, 242)
 )
 
 var localization_lookup map[uint32]string
@@ -69,6 +71,114 @@ var mission_file_lookup = map[string]string{
 	"a3e19d55-64a6-4282-bb3c-d18c3f3e6e29": "UNTOUCHABLE",
 }
 
+func monitorProfile(
+	profile_path string,
+	all_challenges map[string]ChallengeItem,
+	mission_lookup map[string]MissionMetadata,
+) {
+	before_profile, err := loadPlayerProfile(profile_path)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println("Monitoring:", profile_path)
+
+	for {
+		time.Sleep(2 * time.Second)
+
+		after_profile, err := loadPlayerProfile(profile_path)
+		if err != nil {
+			log.Println(err)
+			continue
+		}
+
+		diff := newlyCompletedChallenges(
+			before_profile.Extensions.ChallengeProgression,
+			after_profile.Extensions.ChallengeProgression,
+		)
+
+		for _, id := range diff {
+			challenge, exists := all_challenges[id]
+
+			if !exists {
+				fmt.Println(id)
+				continue
+			}
+
+			printCompletedChallenge(
+				challenge,
+				all_challenges,
+				mission_lookup,
+				after_profile.Extensions.ChallengeProgression,
+			)
+		}
+
+		before_profile = after_profile
+	}
+}
+
+func resolveMissionName(
+	challenge ChallengeItem,
+	mission_lookup map[string]MissionMetadata,
+) string {
+	switch challenge.Type {
+	case "contract":
+		for _, contract_id := range challenge.InclusionData.ContractIds {
+			mission, exists := mission_lookup[contract_id]
+
+			if exists {
+				return mission.Title
+			}
+		}
+
+	case "location":
+		for _, mission := range mission_lookup {
+			if challenge.LocationId == mission.Location {
+				return mission.Title
+			}
+		}
+
+	case "global":
+		return "Global"
+	}
+
+	return "Unknown"
+}
+
+func printCompletedChallenge(
+	challenge ChallengeItem,
+	all_challenges map[string]ChallengeItem,
+	mission_lookup map[string]MissionMetadata,
+	progression Objectives,
+) {
+	formatted_name := resolveLocalization(challenge.Name)
+
+	challenge_description := stripListTags(
+		resolveLocalization(challenge.Description),
+	)
+
+	mission_name := resolveMissionName(challenge, mission_lookup)
+	challenge_location := challenge.Location
+
+	if challenge.Type == "global" {
+		challenge_location = "Global"
+	}
+
+	completed, total := getDestinationProgress(
+		challenge_location,
+		all_challenges,
+		progression,
+	)
+
+	fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
+	fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
+	fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
+	fmt.Printf("%-12s %s\n", "Location:", challenge_location)
+	fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
+	fmt.Printf("%-12s %s\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
+	fmt.Printf("%-12s %s\n\n", "Progress:", progression_color.Sprintf("%d/%d", completed, total))
+}
+
 func main() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
 	flag.Parse()
@@ -98,83 +208,10 @@ func main() {
 		)
 	} else {
 		profile_path, err = findPlayerProfile(home)
-
 		if err != nil {
 			log.Fatal(err)
 		}
 	}
 
-	before_profile, err := loadPlayerProfile(profile_path)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Println("Monitoring: ", profile_path)
-
-	for {
-		time.Sleep(2 * time.Second)
-
-		after_profile, err := loadPlayerProfile(profile_path)
-		if err != nil {
-			log.Println(err)
-			continue
-		}
-
-		diff := newlyCompletedChallenges(
-			before_profile.Extensions.ChallengeProgression,
-			after_profile.Extensions.ChallengeProgression,
-		)
-
-		for _, id := range diff {
-			challenge, exists := all_challenges[id]
-
-			if exists {
-				formatted_name := resolveLocalization(challenge.Name)
-
-				challenge_description := stripListTags(
-					resolveLocalization(challenge.Description),
-				)
-
-				challenge_location := challenge.Location
-				mission_name := "Unknown"
-
-				switch challenge.Type {
-
-				case "contract":
-					for _, contract_id := range challenge.InclusionData.ContractIds {
-						mission, exists := mission_lookup[contract_id]
-
-						if exists {
-							mission_name = mission.Title
-							break
-						}
-					}
-
-				case "location":
-					for _, mission := range mission_lookup {
-						if challenge.LocationId == mission.Location {
-							mission_name = mission.Title
-							break
-						}
-					}
-
-				case "global":
-					mission_name = "Global"
-					challenge_location = "Global"
-				}
-
-				fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
-				fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
-				fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
-				fmt.Printf("%-12s %s\n", "Location:", challenge_location)
-				fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
-				fmt.Printf("%-12s %s\n\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
-
-			} else {
-				fmt.Println(id)
-			}
-		}
-
-		before_profile = after_profile
-	}
+	monitorProfile(profile_path, all_challenges, mission_lookup)
 }
