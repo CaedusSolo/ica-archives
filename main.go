@@ -14,7 +14,7 @@ var (
 	completed_color   = color.RGB(80, 220, 120)
 	description_color = color.RGB(255, 165, 0)
 	mission_color     = color.RGB(100, 180, 255)
-	location_color    = color.RGB(166, 3, 3)
+	location_color    = color.RGB(242, 55, 48)
 	category_color    = color.RGB(255, 195, 80)
 	xp_color          = color.RGB(190, 130, 255)
 	progression_color = color.RGB(66, 245, 242)
@@ -97,7 +97,11 @@ func monitorProfile(
 			after_profile.Extensions.ChallengeProgression,
 		)
 
+		progression := before_profile.Extensions.ChallengeProgression
+
 		for _, id := range diff {
+			progression[id] = after_profile.Extensions.ChallengeProgression[id]
+
 			challenge, exists := all_challenges[id]
 
 			if !exists {
@@ -109,7 +113,7 @@ func monitorProfile(
 				challenge,
 				all_challenges,
 				mission_lookup,
-				after_profile.Extensions.ChallengeProgression,
+				progression,
 			)
 		}
 
@@ -173,7 +177,7 @@ func printCompletedChallenge(
 	fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
 	fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
 	fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
-	fmt.Printf("%-12s %s\n", "Location:", challenge_location)
+	fmt.Printf("%-12s %s\n", "Location:", location_color.Sprint(challenge_location))
 	fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
 	fmt.Printf("%-12s %s\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
 	fmt.Printf("%-12s %s\n\n", "Progress:", progression_color.Sprintf("%d/%d", completed, total))
