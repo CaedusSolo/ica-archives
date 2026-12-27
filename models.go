@@ -10,6 +10,20 @@ type PlayerProfile struct {
 
 type Extensions struct {
 	ChallengeProgression Objectives
+	Progression          PlayerProgression `json:"progression"`
+}
+
+type PlayerProgression struct {
+	Locations map[string]LocationMastery
+}
+
+type LocationMastery struct {
+	Level int
+}
+
+type MasteryFile struct {
+	LocationId string
+	MaxLevel   int
 }
 
 type ObjectiveStatus struct {
@@ -56,6 +70,7 @@ type ChallengeItem struct {
 	Location         string
 	LocationId       string
 	ParentLocationId string
+	DestinationId    string `json:"-"`
 	Rewards          Rewards
 	InclusionData    InclusionData
 }

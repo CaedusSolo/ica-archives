@@ -75,6 +75,7 @@ func monitorProfile(
 	profile_path string,
 	all_challenges map[string]ChallengeItem,
 	mission_lookup map[string]MissionMetadata,
+	mastery_lookup map[string]MasteryFile,
 ) {
 	before_profile, err := loadPlayerProfile(profile_path)
 	if err != nil {
@@ -114,6 +115,8 @@ func monitorProfile(
 				all_challenges,
 				mission_lookup,
 				progression,
+				after_profile.Extensions.Progression,
+				mastery_lookup,
 			)
 		}
 
@@ -154,6 +157,8 @@ func printCompletedChallenge(
 	all_challenges map[string]ChallengeItem,
 	mission_lookup map[string]MissionMetadata,
 	progression Objectives,
+	mastery_progression PlayerProgression,
+	mastery_lookup map[string]MasteryFile,
 ) {
 	formatted_name := resolveLocalization(challenge.Name)
 
@@ -180,6 +185,7 @@ func printCompletedChallenge(
 	fmt.Printf("%-12s %s\n", "Location:", location_color.Sprint(challenge_location))
 	fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
 	fmt.Printf("%-12s %s\n", "Mastery XP:", xp_color.Sprintf("%d", challenge.Rewards.MasteryXP))
+	fmt.Printf("%-12s %s\n", "Mastery:", progression_color.Sprint(formatMasteryProgress(challenge, mastery_progression, mastery_lookup)))
 	fmt.Printf("%-12s %s\n\n", "Progress:", progression_color.Sprintf("%d/%d", completed, total))
 }
 
@@ -201,6 +207,7 @@ func main() {
 	localization_lookup = buildLocalizationLookup(localizationFile)
 
 	mission_lookup := loadMissions(home)
+	mastery_lookup := loadMasteries(home)
 
 	var profile_path string
 
@@ -216,5 +223,5 @@ func main() {
 		}
 	}
 
-	monitorProfile(profile_path, all_challenges, mission_lookup)
+	monitorProfile(profile_path, all_challenges, mission_lookup, mastery_lookup)
 }

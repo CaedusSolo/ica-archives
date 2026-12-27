@@ -82,6 +82,7 @@ func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 		for _, challenge := range group.Challenges {
 			challenge.Category = group.Category
 			challenge.Location = location
+			challenge.DestinationId = file.Metadata.Location
 			lookup[challenge.Id] = challenge // populate lookup with challenge.Id as the key and challenge as the value
 		}
 	}

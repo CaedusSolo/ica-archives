@@ -9,15 +9,15 @@ Phase 1 — Core functionality
 - [x] Handle unknown challenges and missing localisation gracefully
 - [x] Support global classic challenges
 - [x] Display XP for each challenge
-- [ ] Support global challenges
+- [x] Support global challenges
 - [ ] Support multiple game modes
-- [ ] Display incremental challenge progression (e.g. 14/17)
+- [x] Display incremental challenge progression (e.g. 14/17)
 - [ ] Track challenge completion rewards
 - [ ] Distinguish mission-specific, destination-specific and global challenges
+- [x] Display mastery progression for each destination
 
 Phase 2 — Progression tracking
 - [x] Display challenge descriptions and XP rewards
-- [ ] Display mastery progression for each destination
 - [ ] Display outstanding challenges
 - [ ] Display destination completion percentages
 - [ ] Display completion statistics by challenge category

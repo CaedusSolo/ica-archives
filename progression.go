@@ -29,6 +29,7 @@ func getMissionProgress(
 		if !isChallengeForMission(challenge, mission) {
 			continue
 		}
+		total++
 
 		if progression[id].Completed {
 			completed++
