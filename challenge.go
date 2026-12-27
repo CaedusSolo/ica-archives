@@ -99,3 +99,27 @@ func isDestinationChallengeFile(path string) bool {
 func isClassicChallengeFile(path string) bool {
 	return filepath.Base(path) == "_CLASSIC_CHALLENGES.json"
 }
+
+func isChallengeForMission(
+	challenge ChallengeItem,
+	mission MissionMetadata,
+) bool {
+	if challenge.Type == "global" {
+		return false
+	}
+
+	for _, contract_id := range challenge.InclusionData.ContractIds {
+		if contract_id == mission.Id {
+			return true
+		}
+	}
+
+	switch challenge.Type {
+	case "location", "parentlocation":
+		return challenge.LocationId == mission.Location ||
+			(challenge.ParentLocationId != "" &&
+				challenge.LocationId == challenge.ParentLocationId)
+	}
+
+	return false
+}

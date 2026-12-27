@@ -11,3 +11,29 @@ func newlyCompletedChallenges(before, after Objectives) []string {
 
 	return diff
 }
+
+func getMissionProgress(
+	mission MissionMetadata,
+	location string,
+	challenges map[string]ChallengeItem,
+	progression Objectives,
+) (int, int) {
+	completed := 0
+	total := 0
+
+	for id, challenge := range challenges {
+		if challenge.Location != location {
+			continue
+		}
+
+		if !isChallengeForMission(challenge, mission) {
+			continue
+		}
+
+		if progression[id].Completed {
+			completed++
+		}
+	}
+
+	return completed, total
+}

@@ -186,7 +186,6 @@ func printCompletedChallenge(
 func main() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
 	flag.Parse()
-
 	home, err := os.UserHomeDir()
 	if err != nil {
 		log.Fatal(err)
