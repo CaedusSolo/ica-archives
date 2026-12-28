@@ -2,61 +2,52 @@ package main
 
 import (
 	"fmt"
-	"io/fs"
 	"log"
 	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
 )
 
 func loadChallenges(home string) map[string]ChallengeItem {
-	all_challenges := make(map[string]ChallengeItem)
-
-	excluded_dirs := map[string]bool{
-		"SNUG":     true,
-		"ARCADE":   true,
-		"FEATURED": true,
-		"SNIPER":   true,
-	}
-
-	peacock_root_path := filepath.Join(home, "peacock", "contractdata")
-
-	err := filepath.WalkDir(peacock_root_path, func(path string, dir fs.DirEntry, err error) error {
+	challenges := make(map[string]ChallengeItem)
+	root := filepath.Join(home, "peacock", "contractdata")
+	walkData(root, func(path string) {
+		if !strings.HasSuffix(path, "_CHALLENGES.json") {
+			return
+		}
+		file, err := loadChallengeFile(path)
 		if err != nil {
-			log.Printf("Cannot access %s: %v", path, err)
-			return nil
+			log.Printf("Cannot load challenge file: %v", err)
+			return
 		}
-
-		if dir.IsDir() && excluded_dirs[dir.Name()] {
-			return filepath.SkipDir
+		if !supportsH3(file.Metadata.GameVersions) {
+			return
 		}
-
-		if !dir.IsDir() && (isDestinationChallengeFile(path) || isClassicChallengeFile(path)) {
-
-			challengeFile, err := loadChallengeFile(path)
-
-			if err != nil {
-				log.Printf("Cannot load challenge file: %v", err)
-				return nil
+		for id, challenge := range buildChallengeLookup(file) {
+			challenge.SourcePath = path
+			if old, exists := challenges[id]; exists {
+				previous, incoming := old, challenge
+				previous.SourcePath, incoming.SourcePath = "", ""
+				previous.GameVersions, incoming.GameVersions = nil, nil
+				previous.PackageLocation, incoming.PackageLocation = "", ""
+				previous.PackageLocations, incoming.PackageLocations = nil, nil
+				previous.DestinationId, incoming.DestinationId = "", ""
+				if !reflect.DeepEqual(previous, incoming) {
+					log.Printf("Conflicting challenge %s in %s and %s; keeping the first definition", id, old.SourcePath, path)
+				} else if !slices.Contains(old.PackageLocations, challenge.PackageLocation) {
+					old.PackageLocations = append(old.PackageLocations, challenge.PackageLocation)
+					challenges[id] = old
+				}
+				continue
 			}
-
-			dest_lookup := buildChallengeLookup(challengeFile)
-
-			for id, challenge := range dest_lookup {
-				all_challenges[id] = challenge // key: id, value: challenge into all_challenges
-			}
+			challenges[id] = challenge
 		}
-
-		return nil
 	})
-
-	if err != nil {
-		fmt.Printf("Error walking the path: %v\n", err)
+	if len(challenges) == 0 {
+		log.Print("No H3 challenges loaded")
 	}
-
-	if len(all_challenges) == 0 {
-		log.Fatal("No challenges loaded. Terminating.")
-	}
-
-	return all_challenges
+	return challenges
 }
 
 func loadChallengeFile(path string) (ChallengeFile, error) {
@@ -82,7 +73,24 @@ func buildChallengeLookup(file ChallengeFile) map[string]ChallengeItem {
 		for _, challenge := range group.Challenges {
 			challenge.Category = group.Category
 			challenge.Location = location
+			challenge.PackageLocation = file.Metadata.Location
+			challenge.PackageLocations = []string{file.Metadata.Location}
+			challenge.GameVersions = file.Metadata.GameVersions
 			challenge.DestinationId = file.Metadata.Location
+			if challenge.ParentLocationId != "" {
+				challenge.DestinationId = challenge.ParentLocationId
+			}
+			if strings.HasPrefix(challenge.DestinationId, "GLOBAL_") {
+				challenge.DestinationId = ""
+			}
+			if challenge.Type == "global" {
+				challenge.Location = "Global"
+				challenge.DestinationId = ""
+			}
+			if challenge.Id == "" {
+				log.Print("Skipping challenge with no ID")
+				continue
+			}
 			lookup[challenge.Id] = challenge // populate lookup with challenge.Id as the key and challenge as the value
 		}
 	}
@@ -101,26 +109,6 @@ func isClassicChallengeFile(path string) bool {
 	return filepath.Base(path) == "_CLASSIC_CHALLENGES.json"
 }
 
-func isChallengeForMission(
-	challenge ChallengeItem,
-	mission MissionMetadata,
-) bool {
-	if challenge.Type == "global" {
-		return false
-	}
-
-	for _, contract_id := range challenge.InclusionData.ContractIds {
-		if contract_id == mission.Id {
-			return true
-		}
-	}
-
-	switch challenge.Type {
-	case "location", "parentlocation":
-		return challenge.LocationId == mission.Location ||
-			(challenge.ParentLocationId != "" &&
-				challenge.LocationId == challenge.ParentLocationId)
-	}
-
-	return false
+func isChallengeForMission(challenge ChallengeItem, mission MissionMetadata) bool {
+	return challenge.Type != "global" && ChallengeAppliesToContract(challenge, mission, LocationIndex{}, nil)
 }

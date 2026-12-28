@@ -9,10 +9,10 @@ import (
 func TestMasteryPackages(t *testing.T) {
 	home := t.TempDir()
 	files := map[string]string{
-		"PARIS/_PARIS_MASTERY.json":         `{"LocationId":"LOCATION_PARENT_PARIS","Drops":[{"Level":2}]}`,
-		"PARIS/_H2_PARIS_MASTERY.json":      `{"LocationId":"LOCATION_PARENT_PARIS","MaxLevel":99}`,
-		"HAWKESBAY/_HAWKESBAY_MASTERY.json": `{"LocationId":"LOCATION_PARENT_NEWZEALAND","MaxLevel":5}`,
-		"FACILITY/_FACILITY_MASTERY.json":   `{"LocationId":"LOCATION_PARENT_ICA_FACILITY","MaxLevel":4,"Drops":[]}`,
+		"PARIS/_PARIS_MASTERY.json":         `{"GameVersions":["h3"],"LocationId":"LOCATION_PARENT_PARIS","Drops":[{"Level":2}]}`,
+		"PARIS/_H2_PARIS_MASTERY.json":      `{"GameVersions":["h2"],"LocationId":"LOCATION_PARENT_PARIS","MaxLevel":99}`,
+		"HAWKESBAY/_HAWKESBAY_MASTERY.json": `{"GameVersions":["h3"],"LocationId":"LOCATION_PARENT_NEWZEALAND","MaxLevel":5}`,
+		"FACILITY/_FACILITY_MASTERY.json":   `{"GameVersions":["h3"],"LocationId":"LOCATION_PARENT_ICA_FACILITY","MaxLevel":4,"Drops":[]}`,
 	}
 	for name, contents := range files {
 		path := filepath.Join(home, "peacock", "contractdata", name)

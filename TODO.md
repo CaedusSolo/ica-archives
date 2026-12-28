@@ -10,7 +10,7 @@ Phase 1 — Core functionality
 - [x] Support global classic challenges
 - [x] Display XP for each challenge
 - [x] Support global challenges
-- [ ] Support multiple game modes
+- [x] Support multiple game modes (Elusive Target, Contracts, Sniper Assassin, Arcade)
 - [x] Display incremental challenge progression (e.g. 14/17)
 - [ ] Track challenge completion rewards
 - [ ] Distinguish mission-specific, destination-specific and global challenges

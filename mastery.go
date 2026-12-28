@@ -1,9 +1,13 @@
 package main
 
 import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"log"
 	"path/filepath"
+	"reflect"
+	"strings"
 )
 
 // Peacock defaults to 20 when a mastery package omits MaxLevel.
@@ -11,27 +15,52 @@ const defaultMasteryMaxLevel = 20
 
 func loadMasteries(home string) map[string]MasteryFile {
 	lookup := make(map[string]MasteryFile)
-	paths, err := filepath.Glob(filepath.Join(home, "peacock", "contractdata", "*", "_*_MASTERY.json"))
-	if err != nil {
-		log.Printf("Cannot search for mastery files: %v", err)
-		return lookup
-	}
-
-	for _, path := range paths {
-		// Only load the destination package, excluding legacy and H2 variants.
-		destination := filepath.Base(filepath.Dir(path))
-		if filepath.Base(path) != "_"+destination+"_MASTERY.json" {
-			continue
+	walkData(filepath.Join(home, "peacock", "contractdata"), func(path string) {
+		if !strings.HasSuffix(path, "_MASTERY.json") {
+			return
 		}
 		mastery, err := loadMasteryFile(path)
 		if err != nil {
 			log.Printf("Cannot load mastery file: %v", err)
-			continue
+			return
+		}
+		if !supportsH3(mastery.GameVersions) {
+			return
+		}
+		if old, exists := lookup[mastery.LocationId]; exists {
+			previous, incoming := old, mastery
+			previous.GameVersions, incoming.GameVersions = nil, nil
+			if !reflect.DeepEqual(previous, incoming) {
+				log.Printf("Conflicting mastery for %s in %s; keeping the first definition", mastery.LocationId, path)
+			}
+			return
 		}
 		lookup[mastery.LocationId] = mastery
-	}
-
+	})
 	return lookup
+}
+
+// Normal destinations have Level/Xp; Sniper locations contain rifle-keyed records.
+func (mastery *LocationMastery) UnmarshalJSON(input []byte) error {
+	var fields map[string]jsontext.Value
+	if err := json.Unmarshal(input, &fields); err != nil {
+		return err
+	}
+	if _, exists := fields["Level"]; exists {
+		type plain LocationMastery
+		var level plain
+		if err := json.Unmarshal(input, &level); err != nil {
+			return err
+		}
+		*mastery = LocationMastery(level)
+		return nil
+	}
+	var tracks map[string]MasteryLevel
+	if err := json.Unmarshal(input, &tracks); err != nil {
+		return err
+	}
+	*mastery = LocationMastery{Tracks: tracks}
+	return nil
 }
 
 func loadMasteryFile(path string) (MasteryFile, error) {
@@ -44,6 +73,14 @@ func loadMasteryFile(path string) (MasteryFile, error) {
 	}
 	if mastery.MaxLevel == 0 {
 		mastery.MaxLevel = defaultMasteryMaxLevel
+	}
+	for i := range mastery.SubPackages {
+		if mastery.SubPackages[i].Id == "" || mastery.SubPackages[i].MaxLevel < 0 {
+			return mastery, fmt.Errorf("invalid mastery subpackage in %s", path)
+		}
+		if mastery.SubPackages[i].MaxLevel == 0 {
+			mastery.SubPackages[i].MaxLevel = mastery.MaxLevel
+		}
 	}
 	return mastery, nil
 }
@@ -60,6 +97,21 @@ func formatMasteryProgress(challenge ChallengeItem, progression PlayerProgressio
 			continue
 		}
 		current, exists := progression.Locations[location_id]
+		if len(mastery.SubPackages) > 0 {
+			var tracks []string
+			for _, sub := range mastery.SubPackages {
+				label := sub.Label
+				if label == "" {
+					label = sub.Id
+				}
+				value := "Unknown"
+				if track, ok := current.Tracks[sub.Id]; ok && track.Level > 0 {
+					value = fmt.Sprintf("%d/%d", track.Level, sub.MaxLevel)
+				}
+				tracks = append(tracks, label+": "+value)
+			}
+			return strings.Join(tracks, "; ")
+		}
 		if !exists || current.Level < 1 {
 			return "Unknown"
 		}

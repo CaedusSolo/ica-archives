@@ -7,42 +7,31 @@ import (
 
 func TestLoadChallenges(t *testing.T) {
 	home := t.TempDir()
-	const paris = `{"meta":{"Location":"LOCATION_PARENT_PARIS"},"groups":[{"CategoryId":"assassination","Challenges":[{
-		"Id":"paris","Name":"NAME","Description":"DESC","Type":"contract","LocationId":"LOCATION_PARIS",
-		"ParentLocationId":"LOCATION_PARENT_PARIS","Rewards":{"MasteryXP":4000},"InclusionData":{"ContractIds":["mission"]}
-	}]}]}`
-	const sapienza = `{"meta":{"Location":"LOCATION_PARENT_COASTALTOWN"},"groups":[{"CategoryId":"feats","Challenges":[{"Id":"sapienza"}]}]}`
-	const global = `{"meta":{"Location":"Global"},"groups":[{"CategoryId":"classics","Challenges":[{"Id":"classic","Type":"global"}]}]}`
-	const ignored = `{"groups":[{"Challenges":[{"Id":"must-not-load"}]}]}`
-	for path, contents := range map[string]string{
-		"PARIS/_PARIS_CHALLENGES.json":          paris,
-		"SAPIENZA/_SAPIENZA_CHALLENGES.json":    sapienza,
-		"_CLASSIC_CHALLENGES.json":              global,
-		"PARIS/_H2_PARIS_CHALLENGES.json":       ignored,
-		"PARIS/_LEGACY_PARIS_CHALLENGES.json":   ignored,
-		"PARIS/THESHOWSTOPPER.json":             ignored,
-		"BROKEN/_BROKEN_CHALLENGES.json":        `{`,
-		"EMPTY/_EMPTY_CHALLENGES.json":          `{"groups":[]}`,
-		"SNUG/_SNUG_CHALLENGES.json":            ignored,
-		"ARCADE/_ARCADE_CHALLENGES.json":        ignored,
-		"FEATURED/_FEATURED_CHALLENGES.json":    ignored,
-		"SNIPER/NESTED/_NESTED_CHALLENGES.json": ignored,
+	for name, contents := range map[string]string{
+		"PARIS/_PARIS_CHALLENGES.json":         `{"meta":{"Location":"LOCATION_PARENT_PARIS","GameVersions":["h3"]},"groups":[{"CategoryId":"assassination","Challenges":[{"Id":"paris","Name":"NAME","Description":"DESC","Type":"contract","LocationId":"LOCATION_PARIS","ParentLocationId":"LOCATION_PARENT_PARIS","Rewards":{"MasteryXP":4000},"InclusionData":{"ContractIds":["mission"]}}]}]}`,
+		"SAPIENZA/_SAPIENZA_CHALLENGES.json":   challengePackage("LOCATION_PARENT_COASTALTOWN", "sapienza", "location", "h3"),
+		"GLOBAL/_CLASSICS_CHALLENGES.json":     challengePackage("GLOBAL_CLASSIC_CHALLENGES", "classic", "global", "h3"),
+		"PARIS/_H2_PARIS_CHALLENGES.json":      challengePackage("LOCATION_PARENT_PARIS", "old", "contract", "h2"),
+		"SNIPER/_AUSTRIA_CHALLENGES.json":      challengePackage("LOCATION_PARENT_AUSTRIA", "sniper", "contract", "h3"),
+		"FEATURED/_FEATURED_CHALLENGES.json":   challengePackage("GLOBAL_FEATURED_CHALLENGES", "featured", "global", "h3"),
+		"ARCADE/_ARCADE_CHALLENGES.json":       challengePackage("GLOBAL_ARCADE_CHALLENGES", "arcade", "global", "h3"),
+		"PARIS/_PARIS_ELUSIVE_CHALLENGES.json": challengePackage("LOCATION_PARENT_PARIS", "elusive", "contract", "h3"),
+		"BROKEN/_BROKEN_CHALLENGES.json":       `{`,
+		"EMPTY/_EMPTY_CHALLENGES.json":         `{"groups":[]}`,
 	} {
-		writeFixture(t, home, "peacock/contractdata/"+path, contents)
+		writeFixture(t, home, "peacock/contractdata/"+name, contents)
 	}
 	got := loadChallenges(home)
-	want := map[string]ChallengeItem{
-		"paris": {
-			Id: "paris", Name: "NAME", Description: "DESC", Type: "contract", Category: "assassination",
-			Location: "Paris", LocationId: "LOCATION_PARIS", ParentLocationId: "LOCATION_PARENT_PARIS",
-			DestinationId: "LOCATION_PARENT_PARIS", Rewards: Rewards{MasteryXP: 4000},
-			InclusionData: InclusionData{ContractIds: []string{"mission"}},
-		},
-		"sapienza": {Id: "sapienza", Category: "feats", Location: "Sapienza", DestinationId: "LOCATION_PARENT_COASTALTOWN"},
-		"classic":  {Id: "classic", Type: "global", Category: "classics", Location: "Global", DestinationId: "Global"},
+	if len(got) != 7 {
+		t.Fatalf("got %d challenges, want 7: %#v", len(got), got)
 	}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("loaded challenges:\n%#v\nwant:\n%#v", got, want)
+	paris := got["paris"]
+	if paris.Location != "Paris" || paris.Category != "assassination" || paris.Rewards.MasteryXP != 4000 || paris.Name != "NAME" || paris.Description != "DESC" ||
+		!reflect.DeepEqual(paris.InclusionData.ContractIds, []string{"mission"}) || paris.SourcePath == "" {
+		t.Fatalf("lost challenge fields: %#v", paris)
+	}
+	if got["classic"].Location != "Global" || got["classic"].PackageLocation != "GLOBAL_CLASSIC_CHALLENGES" || got["classic"].DestinationId != "" {
+		t.Fatal("global grouping was treated as a destination")
 	}
 }
 

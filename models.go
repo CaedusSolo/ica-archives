@@ -9,8 +9,17 @@ type PlayerProfile struct {
 }
 
 type Extensions struct {
-	ChallengeProgression Objectives
-	Progression          PlayerProgression `json:"progression"`
+	ChallengeProgression        Objectives
+	Progression                 PlayerProgression `json:"progression"`
+	PeacockPlayedContracts      map[string]ContractHistory
+	PeacockEscalations          map[string]int
+	PeacockCompletedEscalations []string
+}
+
+type ContractHistory struct {
+	LastPlayedAt int64
+	Completed    bool
+	IsEscalation bool
 }
 
 type PlayerProgression struct {
@@ -18,12 +27,27 @@ type PlayerProgression struct {
 }
 
 type LocationMastery struct {
+	Level  int
+	Xp     int
+	Tracks map[string]MasteryLevel `json:"-"`
+}
+
+type MasteryLevel struct {
 	Level int
+	Xp    int
 }
 
 type MasteryFile struct {
-	LocationId string
-	MaxLevel   int
+	LocationId   string
+	MaxLevel     int
+	GameVersions []string
+	SubPackages  []MasterySubPackage
+}
+
+type MasterySubPackage struct {
+	Id       string
+	MaxLevel int
+	Label    string `json:"-"`
 }
 
 type ObjectiveStatus struct {
@@ -39,7 +63,11 @@ type Rewards struct {
 }
 
 type InclusionData struct {
-	ContractIds []string
+	ContractIds   []string
+	ContractTypes []string
+	Locations     []string
+	GameModes     []string
+	Defined       bool `json:"-"`
 }
 
 // ====================
@@ -52,7 +80,8 @@ type ChallengeFile struct {
 }
 
 type ChallengeMetadata struct {
-	Location string `json:"Location"`
+	Location     string `json:"Location"`
+	GameVersions []string
 }
 
 type ChallengeGroup struct {
@@ -73,6 +102,12 @@ type ChallengeItem struct {
 	DestinationId    string `json:"-"`
 	Rewards          Rewards
 	InclusionData    InclusionData
+	Tags             []string
+	GameVersions     []string `json:"-"`
+	PackageLocation  string   `json:"-"`
+	PackageLocations []string `json:"-"`
+	SourcePath       string   `json:"-"`
+	Modes            []string `json:"-"`
 }
 
 // ====================
@@ -84,10 +119,27 @@ type MissionFile struct {
 }
 
 type MissionMetadata struct {
-	Id       string
-	Title    string
-	Location string
-	Type     string
+	Id              string
+	Title           string
+	Location        string
+	Type            string
+	InGroup         string
+	Gamemodes       []string
+	GroupDefinition *ContractGroup
+	CharacterSetup  []CharacterSetup
+}
+
+type ContractGroup struct {
+	Type  string
+	Order []string
+}
+type CharacterSetup struct {
+	Mode       string
+	Characters []SniperCharacter
+}
+type SniperCharacter struct {
+	Name             string
+	MandatoryLoadout []string
 }
 
 // ====================

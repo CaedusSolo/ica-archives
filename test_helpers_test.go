@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"hash/crc32"
 	"os"
 	"path/filepath"
@@ -28,4 +29,8 @@ func useLocalization(t *testing.T, entries map[string]string) {
 	for key, value := range entries {
 		localization_lookup[crc32.ChecksumIEEE([]byte(key))] = value
 	}
+}
+
+func challengePackage(location, id, kind, version string) string {
+	return fmt.Sprintf(`{"meta":{"Location":%q,"GameVersions":[%q]},"groups":[{"CategoryId":"feats","Challenges":[{"Id":%q,"Type":%q}]}]}`, location, version, id, kind)
 }
