@@ -46,7 +46,7 @@ func TestCompletedChallengeOutput(t *testing.T) {
 		)
 	})
 	want := "Completed:   Completed challenge\n" +
-		"Description: First objective; Second objective\n" +
+		"Description: First objective Second objective\n" +
 		"Mission:     The Showstopper\n" +
 		"Mode:        Unknown\n" +
 		"Location:    Paris\n" +

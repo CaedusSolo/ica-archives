@@ -1,5 +1,20 @@
 package main
 
+import (
+	"slices"
+	"time"
+)
+
+func detectChallengeCompletions(before, after Objectives, observedAt time.Time) []ChallengeCompletion {
+	ids := newlyCompletedChallenges(before, after)
+	slices.Sort(ids)
+	events := make([]ChallengeCompletion, 0, len(ids))
+	for _, id := range ids {
+		events = append(events, ChallengeCompletion{ChallengeID: id, ObservedAt: observedAt.UTC()})
+	}
+	return events
+}
+
 func newlyCompletedChallenges(before, after Objectives) []string {
 	var diff []string
 

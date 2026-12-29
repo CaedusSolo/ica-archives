@@ -24,7 +24,7 @@ Phase 2 — Progression tracking
 - [ ] Track unlocked and locked equipment
 - [ ] Display equipment unlock requirements
 - [ ] Track completed mission stories
-- [ ] Maintain challenge completion history
+- [x] Maintain challenge completion history
 - [ ] Track mission completion history
 
 Phase 3 — User interface

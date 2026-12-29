@@ -25,9 +25,25 @@ func loadJSON(path string, destination any) error {
 var listItemBoundary = regexp.MustCompile(`</li>\s*<li>`)
 
 func stripListTags(desc string) string {
-	desc = listItemBoundary.ReplaceAllString(desc, "; ")
 	desc = strings.ReplaceAll(desc, "<li>", "")
 	desc = strings.ReplaceAll(desc, "</li>", " ")
 
 	return strings.TrimSpace(desc)
+}
+
+// The Classics lists challenge names rather than sentences. Separate unfinished
+// items without adding punctuation after the final item or after a period.
+func stripClassicsListTags(desc string) string {
+	items := listItemBoundary.Split(desc, -1)
+	for i := 0; i < len(items)-1; i++ {
+		items[i] = strings.TrimSpace(items[i])
+		text := items[i]
+		if start := strings.LastIndex(text, "<li>"); start >= 0 {
+			text = strings.TrimSpace(text[start+len("<li>"):])
+		}
+		if text != "" && !strings.HasSuffix(text, ".") && !strings.HasSuffix(text, ";") {
+			items[i] += ";"
+		}
+	}
+	return stripListTags(strings.Join(items, " "))
 }

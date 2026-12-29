@@ -105,14 +105,36 @@ func TestFormatLocationName(t *testing.T) {
 
 func TestStripListTags(t *testing.T) {
 	for input, want := range map[string]string{
-		"<li>First objective</li><li>Second objective</li>": "First objective; Second objective",
-		"  <li>First</li>\n<li>Second</li>  ":               "First; Second",
-		"Complete the classics. <li>Silent Assassin</li>\r\n\t<li>Silent Assassin, Suit Only</li>\n<li>Sniper Assassin</li><li>Suit Only</li>": "Complete the classics. Silent Assassin; Silent Assassin, Suit Only; Sniper Assassin; Suit Only",
-		"<li>Single objective.</li>": "Single objective.",
-		" Plain text ":               "Plain text", "": "", "<li></li>": "",
+		"<li>First objective</li><li>Second objective</li>": "First objective Second objective",
+		"  <li>First</li>\n<li>Second</li>  ":               "First \nSecond",
+		"<li>Single objective.</li>":                        "Single objective.",
+		" Plain text ":                                      "Plain text", "": "", "<li></li>": "",
 	} {
 		if got := stripListTags(input); got != want {
 			t.Errorf("%q: got %q, want %q", input, got, want)
+		}
+	}
+}
+
+func TestChallengeListFormattingOnlySpecialCasesTheClassics(t *testing.T) {
+	useLocalization(t, map[string]string{
+		"CLASSICS_NAME": "The Classics",
+		"CLASSICS_DESC": "Complete the classics. <li>Silent Assassin</li>\r\n\t<li>Silent Assassin, Suit Only</li>\n<li>Sniper Assassin</li><li>Suit Only</li>",
+	})
+	for _, tc := range []struct {
+		name, description, want string
+	}{
+		{"CLASSICS_NAME", "CLASSICS_DESC", "Complete the classics. Silent Assassin; Silent Assassin, Suit Only; Sniper Assassin; Suit Only"},
+		{"The Classics", "<li>First.</li>\n<li>Second</li>\n<li>Third.</li>", "First. Second; Third."},
+		{"The Classics", "<li>First; </li>\n<li>Second</li>", "First; Second"},
+		{"The Classics", "<li>Only item</li>", "Only item"},
+		{"The Classics", "Raw description", "Raw description"},
+		{"Other challenge", "<li>First.</li><li>Second.</li>", "First. Second."},
+		{"Other challenge", "<li>First</li>\n<li>Second</li>", "First \nSecond"},
+	} {
+		got := challengeDisplayDescription(ChallengeItem{Name: tc.name, Description: tc.description})
+		if got != tc.want {
+			t.Errorf("%s / %q: got %q, want %q", tc.name, tc.description, got, tc.want)
 		}
 	}
 }

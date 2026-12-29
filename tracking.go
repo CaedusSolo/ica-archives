@@ -57,15 +57,14 @@ func challengeCounts(challenge ChallengeItem, challenges map[string]ChallengeIte
 // Keep each display step separate from both immutable profile snapshots.
 // All events in one poll use the latest mastery but increment challenge counts
 // from the previous challenge progression one completion at a time.
-func printProfileChanges(before, after PlayerProfile, catalog Catalog) {
+func printProfileChanges(before, after PlayerProfile, catalog Catalog, completions []ChallengeCompletion) {
 	progression := maps.Clone(before.Extensions.ChallengeProgression)
 	if progression == nil {
 		progression = make(Objectives)
 	}
-	diff := newlyCompletedChallenges(before.Extensions.ChallengeProgression, after.Extensions.ChallengeProgression)
 	shownSniperMastery := make(map[string]string)
-	slices.Sort(diff) // Stable display order; the profile does not record completion order.
-	for _, id := range diff {
+	for _, event := range completions {
+		id := event.ChallengeID
 		progression[id] = after.Extensions.ChallengeProgression[id]
 		challenge, exists := catalog.Challenges[id]
 		if !exists {

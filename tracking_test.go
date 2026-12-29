@@ -18,7 +18,7 @@ func TestBatchCompletionsIncrementFromBefore(t *testing.T) {
 		Progression:          PlayerProgression{Locations: map[string]LocationMastery{"paris": {Level: 14}}},
 	}}
 	original := maps.Clone(before.Extensions.ChallengeProgression)
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	first := strings.Index(output, "Progress:    2/3")
 	second := strings.Index(output, "Progress:    3/3")
 	if first < 0 || second <= first || strings.Count(output, "Progress:") != 2 {
@@ -30,7 +30,7 @@ func TestBatchCompletionsIncrementFromBefore(t *testing.T) {
 	if !maps.Equal(original, before.Extensions.ChallengeProgression) {
 		t.Fatal("previous profile mutated")
 	}
-	if output := captureOutput(t, func() { printProfileChanges(after, after, catalog) }); output != "" {
+	if output := captureOutput(t, func() { printTestProfileChanges(after, after, catalog) }); output != "" {
 		t.Fatalf("duplicate events:\n%s", output)
 	}
 }
@@ -41,7 +41,7 @@ func TestBatchUnknownChallengeAndEmptyBase(t *testing.T) {
 		"a": {Id: "a", Location: "Paris"}, "b": {Id: "b", Location: "Paris"},
 	}}
 	after := PlayerProfile{Extensions: Extensions{ChallengeProgression: Objectives{"a": {Completed: true}, "b": {Completed: true}, "unknown": {Completed: true}}}}
-	output := captureOutput(t, func() { printProfileChanges(PlayerProfile{}, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(PlayerProfile{}, after, catalog) })
 	for _, want := range []string{"Progress:    1/2", "Progress:    2/2", "unknown (unknown challenge)"} {
 		if !strings.Contains(output, want) {
 			t.Errorf("missing %q:\n%s", want, output)
@@ -71,12 +71,12 @@ func TestArcadeFinalLevelAndReset(t *testing.T) {
 	before := PlayerProfile{Extensions: Extensions{PeacockEscalations: map[string]int{"series": 3}}}
 	after := before
 	after.Extensions.PeacockCompletedEscalations = []string{"series"}
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	if !strings.Contains(output, "3/3 completed") {
 		t.Fatal(output)
 	}
 	reset := PlayerProfile{Extensions: Extensions{PeacockEscalations: map[string]int{"series": 1}}}
-	output = captureOutput(t, func() { printProfileChanges(after, reset, catalog) })
+	output = captureOutput(t, func() { printTestProfileChanges(after, reset, catalog) })
 	if !strings.Contains(output, "0/3 completed") {
 		t.Fatal(output)
 	}
@@ -86,11 +86,11 @@ func TestContractCompletionWithoutChallenge(t *testing.T) {
 	catalog := Catalog{Contracts: map[string]MissionMetadata{"custom": {Id: "custom", Type: "usercreated", Title: "My contract"}}}
 	before := PlayerProfile{Extensions: Extensions{PeacockPlayedContracts: map[string]ContractHistory{"custom": {LastPlayedAt: 1}}}}
 	after := PlayerProfile{Extensions: Extensions{PeacockPlayedContracts: map[string]ContractHistory{"custom": {LastPlayedAt: 2, Completed: true}, "unknown": {Completed: true}}}}
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	if !strings.Contains(output, "Contract completed: My contract") || !strings.Contains(output, "unknown (metadata unavailable)") {
 		t.Fatal(output)
 	}
-	if output := captureOutput(t, func() { printProfileChanges(PlayerProfile{}, before, catalog) }); output != "" {
+	if output := captureOutput(t, func() { printTestProfileChanges(PlayerProfile{}, before, catalog) }); output != "" {
 		t.Fatalf("played mistaken for completed: %s", output)
 	}
 }
@@ -125,7 +125,7 @@ func TestSniperLevelChangeWithoutChallenge(t *testing.T) {
 	after := PlayerProfile{Extensions: Extensions{Progression: PlayerProgression{Locations: map[string]LocationMastery{
 		"sniper": {Tracks: map[string]MasteryLevel{"rifle": {Level: 3}, "other": {Level: 8}}},
 	}}}}
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	if !strings.Contains(output, "Updated:     Sniper mastery (47)") || !strings.Contains(output, "Mastery:     3/20") || strings.Contains(output, "Knight") {
 		t.Fatalf("wrong mastery event: %s", output)
 	}

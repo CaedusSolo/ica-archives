@@ -292,12 +292,12 @@ func printOutstandingReport(report OutstandingReport) {
 	}
 }
 
-func validateReportFlags(summary, outstanding bool, destination string) error {
-	if summary && outstanding {
-		return fmt.Errorf("--summary and --outstanding cannot be combined")
+func validateReportFlags(summary, outstanding, history bool, destination string) error {
+	if (summary && outstanding) || (summary && history) || (outstanding && history) {
+		return fmt.Errorf("--summary, --outstanding and --history cannot be combined")
 	}
-	if destination != "" && !outstanding && !summary {
-		return fmt.Errorf("--destination requires --summary or --outstanding")
+	if destination != "" && !outstanding && !summary && !history {
+		return fmt.Errorf("--destination requires --summary, --outstanding or --history")
 	}
 	return nil
 }

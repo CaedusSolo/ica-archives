@@ -98,7 +98,11 @@ func challengeDisplayName(challenge ChallengeItem) string {
 }
 
 func challengeDisplayDescription(challenge ChallengeItem) string {
-	return stripListTags(displayLocalization(challenge.Description, "Description unavailable."))
+	description := displayLocalization(challenge.Description, "Description unavailable.")
+	if strings.EqualFold(strings.TrimSpace(challengeDisplayName(challenge)), "The Classics") {
+		return stripClassicsListTags(description)
+	}
+	return stripListTags(description)
 }
 
 func missionDisplayTitle(mission MissionMetadata) string {

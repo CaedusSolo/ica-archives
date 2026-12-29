@@ -13,6 +13,8 @@ go run . --summary
 go run . --summary --destination "Sapienza"
 go run . --outstanding
 go run . --outstanding --destination "Sapienza"
+go run . --history
+go run . --history --destination "Paris"
 go run . --test
 ```
 
@@ -20,8 +22,8 @@ The default command polls the player profile every two seconds. `--summary`
 prints current challenge totals by applicable mode and category, known contract completion,
 Arcade series progression, and mastery, then exits. `--test` retains the existing
 test-profile path under `~/peacock-test`; catalogs still come from `~/peacock`.
-`--test` can be combined with either report command. `--summary` and
-`--outstanding` are mutually exclusive.
+`--test` can be combined with any report command. `--summary`, `--outstanding`,
+and `--history` are mutually exclusive.
 
 Category statistics show completed, outstanding, total, and completion percentage
 for each category within each destination. They use the full catalog, including
@@ -42,10 +44,44 @@ game modes can complete a challenge. Challenges associated with multiple mission
 group listing those missions. Global challenges appear once in their own section and are excluded when a
 destination is selected. Shared challenges are counted once per report.
 
-`--destination` requires `--summary` or `--outstanding` and accepts a case-insensitive short
+`--destination` requires `--summary`, `--outstanding`, or `--history` and accepts a case-insensitive short
 name, full displayed name (such as `Sapienza, Italy`), or parent location ID.
-Unknown or ambiguous names produce an error. Both report commands read the
-profile once and exit; the default command continues to monitor completions.
+Unknown or ambiguous names produce an error. Summary and outstanding reports read the
+profile once and exit; history reads the saved completion records and exits.
+The default command continues to monitor completions.
+
+## Challenge completion history
+
+The monitor saves the first observed completion of each challenge, separately for
+each player. `--history` displays these records newest first, with optional
+destination filtering. Names and descriptions are resolved using the current
+catalog and localization. Unknown challenge IDs remain visible in the unfiltered
+view. Mission and mode labels describe applicability, not what was actually played.
+
+Records contain a challenge ID and a UTC `observedAt` timestamp. This is when a
+successful poll noticed the change, not the game's exact completion time. Events
+from one poll share a timestamp and are ordered by ID. Challenges already complete
+at startup, including completions while the app was closed, are not backfilled.
+Repeated polls, restarts, and resetting then recompleting a challenge do not create
+duplicate history records or replace the first observation time. Live notifications
+still report newly observed incomplete-to-complete transitions.
+
+History is stored as versioned JSON under the operating system's user configuration
+directory. On macOS, the normal profile path is:
+
+```text
+~/Library/Application Support/ica-archives/history/peacock/<player-id>.json
+```
+
+Test profiles use the separate `peacock-test` subdirectory. The monitor prints the
+exact history path at startup. Peacock files are never modified, and read-only
+report commands do not create history files.
+
+Each save replaces the history file atomically. Failed saves are logged, and pending
+records stay in memory for retry on the next successful profile poll. If the process
+exits before a successful retry, those unsaved records are lost. Invalid or unsupported
+history files produce an error and are left untouched. Use one monitoring process
+per player history file; concurrent writers are not supported by this initial store.
 
 Localization combines the hashed `localization.json` export with Peacock's
 English overrides in `~/peacock/resources/locale.json`. The overrides supply
@@ -78,7 +114,7 @@ stable ID order; the profile does not record their actual completion order.
 
 The displayed mode describes challenge applicability. Shared challenge
 completions do not identify the mission or mode actually played. Sniper challenge
-notifications use the Completed/Description/Mission/Location/Category/Mastery/
+notifications use the Completed/Description/Mission/Mode/Location/Category/Mastery/
 Progress layout. Mastery uses the single changed rifle track, or the
 mission's declared single-player rifle when no track changed. Ambiguous changes
 retain labelled tracks. The summary lists every rifle track.

@@ -6,7 +6,13 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
+
+func printTestProfileChanges(before, after PlayerProfile, catalog Catalog) {
+	events := detectChallengeCompletions(before.Extensions.ChallengeProgression, after.Extensions.ChallengeProgression, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	printProfileChanges(before, after, catalog, events)
+}
 
 func writeFixture(t *testing.T, root, name, contents string) string {
 	t.Helper()

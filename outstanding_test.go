@@ -40,7 +40,7 @@ func TestOutstandingReportFiltersAndCounts(t *testing.T) {
 		t.Fatalf("wrong destination: %#v", destination)
 	}
 	entry := destination.Missions[0].Challenges[0]
-	if entry.ID != "pending" || entry.Name != "A challenge" || entry.Description != "First objective.; Second objective." || entry.Mission != "The Showstopper" || entry.DestinationID != destination.ID {
+	if entry.ID != "pending" || entry.Name != "A challenge" || entry.Description != "First objective. Second objective." || entry.Mission != "The Showstopper" || entry.DestinationID != destination.ID {
 		t.Fatalf("wrong entry: %#v", entry)
 	}
 	if !reflect.DeepEqual(entry.Modes, []string{modeContracts, modeStory}) || !reflect.DeepEqual(entry.MissionIDs, []string{"mission"}) {
@@ -117,7 +117,7 @@ func TestOutstandingReportOutput(t *testing.T) {
 	delete(catalog.Challenges, "unseen")
 	report := buildOutstandingReport(catalog, profile, "LOCATION_PARENT_PARIS")
 	output := captureOutput(t, func() { printOutstandingReport(report) })
-	want := "Paris\nCompleted:   1/2 (50.0%)\nOutstanding: 1\n\nMission: The Showstopper\n\nA challenge\n  First objective.; Second objective.\n  Category: assassination\n\n"
+	want := "Paris\nCompleted:   1/2 (50.0%)\nOutstanding: 1\n\nMission: The Showstopper\n\nA challenge\n  First objective. Second objective.\n  Category: assassination\n\n"
 	if output != want {
 		t.Fatalf("got:\n%s\nwant:\n%s", output, want)
 	}
@@ -144,14 +144,16 @@ func TestOutstandingEmptyCatalog(t *testing.T) {
 
 func TestReportFlags(t *testing.T) {
 	for _, tc := range []struct {
-		summary, outstanding bool
-		destination          string
-		wantError            bool
+		summary, outstanding, history bool
+		destination                   string
+		wantError                     bool
 	}{
-		{false, false, "", false}, {true, false, "", false}, {false, true, "", false},
-		{false, true, "Paris", false}, {true, true, "", true}, {false, false, "Paris", true}, {true, false, "Paris", false},
+		{false, false, false, "", false}, {true, false, false, "", false}, {false, true, false, "", false},
+		{false, true, false, "Paris", false}, {true, true, false, "", true}, {false, false, false, "Paris", true}, {true, false, false, "Paris", false},
+		{false, false, true, "", false}, {false, false, true, "Paris", false},
+		{true, false, true, "", true}, {false, true, true, "", true}, {true, true, true, "", true},
 	} {
-		if err := validateReportFlags(tc.summary, tc.outstanding, tc.destination); (err != nil) != tc.wantError {
+		if err := validateReportFlags(tc.summary, tc.outstanding, tc.history, tc.destination); (err != nil) != tc.wantError {
 			t.Errorf("%+v: %v", tc, err)
 		}
 	}

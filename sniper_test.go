@@ -41,7 +41,7 @@ func sniperOutputFixture(t *testing.T) (Catalog, PlayerProfile, PlayerProfile) {
 
 func TestSniperChallengeOutputLayout(t *testing.T) {
 	catalog, before, after := sniperOutputFixture(t)
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	want := "Completed:   A clean shot\n" +
 		"Description: Complete the objective.\n" +
 		"Mission:     The Pen and the Sword\n" +
@@ -58,7 +58,7 @@ func TestSniperChallengeOutputLayout(t *testing.T) {
 func TestSniperMasteryOnlyOutputLayout(t *testing.T) {
 	catalog, before, after := sniperOutputFixture(t)
 	after.Extensions.ChallengeProgression = before.Extensions.ChallengeProgression
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	want := "Updated:     Sniper mastery (47)\n" +
 		"Mission:     The Pen and the Sword\n" +
 		"Location:    Hantu Port\n" +
@@ -72,7 +72,7 @@ func TestSniperMasteryOnlyOutputLayout(t *testing.T) {
 func TestSniperBatchIncrementsAndNoDuplicateMastery(t *testing.T) {
 	catalog, before, after := sniperOutputFixture(t)
 	after.Extensions.ChallengeProgression["b"] = ObjectiveStatus{Completed: true}
-	output := captureOutput(t, func() { printProfileChanges(before, after, catalog) })
+	output := captureOutput(t, func() { printTestProfileChanges(before, after, catalog) })
 	if strings.Count(output, "Completed:") != 2 || strings.Count(output, "Mastery:     2/20") != 2 || strings.Contains(output, "Updated:") {
 		t.Fatalf("duplicate or incomplete notifications:\n%s", output)
 	}

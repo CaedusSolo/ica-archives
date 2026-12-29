@@ -1,5 +1,29 @@
 package main
 
+import "time"
+
+// ChallengeCompletion records observation time, not the game's completion time.
+// Events in the same poll share a timestamp; their actual order is unknown.
+type ChallengeCompletion struct {
+	ChallengeID string    `json:"challengeId"`
+	ObservedAt  time.Time `json:"observedAt"`
+}
+
+type CompletionHistory struct {
+	Version     int                   `json:"version"`
+	PlayerID    string                `json:"playerId"`
+	Completions []ChallengeCompletion `json:"completions"`
+}
+
+// HistoryEntry resolves stored IDs against today's catalog for CLI and GUI use.
+type HistoryEntry struct {
+	ChallengeCompletion
+	Name, Description, Mission, Location, Category string
+	DestinationID                                  string
+	Modes                                          []string
+	Known                                          bool
+}
+
 // ====================
 // Catalog model
 // ====================

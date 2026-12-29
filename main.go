@@ -50,18 +50,23 @@ var location_lookup = map[string]string{
 	"LOCATION_PARENT_NORTHAMERICA": "Whittleton Creek",
 }
 
-func monitorProfile(profile_path, home string, catalog Catalog) {
+func monitorProfile(profile_path, home string, catalog Catalog, history *HistoryStore) {
 	before_profile, err := loadPlayerProfile(profile_path)
 	if err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println("Monitoring:", profile_path)
+	fmt.Println("Completion history:", history.path)
 	for {
 		time.Sleep(2 * time.Second)
 		after_profile, err := loadPlayerProfile(profile_path)
 		if err != nil {
 			log.Println(err)
 			continue
+		}
+		completions := detectChallengeCompletions(before_profile.Extensions.ChallengeProgression, after_profile.Extensions.ChallengeProgression, time.Now())
+		if err := history.Record(completions); err != nil {
+			log.Printf("Cannot save completion history; pending records remain in memory and will be retried: %v", err)
 		}
 		// A downloaded custom contract can arrive after startup.
 		for id, history := range after_profile.Extensions.PeacockPlayedContracts {
@@ -71,7 +76,7 @@ func monitorProfile(profile_path, home string, catalog Catalog) {
 				break
 			}
 		}
-		printProfileChanges(before_profile, after_profile, catalog)
+		printProfileChanges(before_profile, after_profile, catalog, completions)
 		before_profile = after_profile
 	}
 }
@@ -152,9 +157,10 @@ func main() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
 	summary := flag.Bool("summary", false, "Show challenge totals by mode and category, contract, Arcade and mastery progress, then exit")
 	outstanding := flag.Bool("outstanding", false, "List outstanding challenges, then exit")
-	destination := flag.String("destination", "", "Filter --summary or --outstanding by destination name or parent location ID")
+	history := flag.Bool("history", false, "List first-observed challenge completions, newest first, then exit")
+	destination := flag.String("destination", "", "Filter --summary, --outstanding or --history by destination name or parent location ID")
 	flag.Parse()
-	if err := validateReportFlags(*summary, *outstanding, *destination); err != nil {
+	if err := validateReportFlags(*summary, *outstanding, *history, *destination); err != nil {
 		log.Fatal(err)
 	}
 	home, err := os.UserHomeDir()
@@ -202,5 +208,17 @@ func main() {
 		}
 		return
 	}
-	monitorProfile(profile_path, home, catalog)
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	store, err := openHistoryStore(completionHistoryPath(configDir, profile_path, *test_mode), profileID(profile_path))
+	if err != nil {
+		log.Fatal(err)
+	}
+	if *history {
+		printCompletionHistory(store.Query(catalog, destinationID))
+		return
+	}
+	monitorProfile(profile_path, home, catalog, store)
 }
