@@ -8,13 +8,6 @@ import (
 	"strings"
 )
 
-type Catalog struct {
-	Challenges map[string]ChallengeItem
-	Contracts  map[string]MissionMetadata
-	Locations  LocationIndex
-	Masteries  map[string]MasteryFile
-}
-
 func loadCatalog(home string) Catalog {
 	catalog := Catalog{
 		Challenges: loadChallenges(home), Contracts: loadMissions(home),

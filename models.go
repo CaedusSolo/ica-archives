@@ -1,6 +1,17 @@
 package main
 
 // ====================
+// Catalog model
+// ====================
+
+type Catalog struct {
+	Challenges map[string]ChallengeItem
+	Contracts  map[string]MissionMetadata
+	Locations  LocationIndex
+	Masteries  map[string]MasteryFile
+}
+
+// ====================
 // Player profile models
 // ====================
 
