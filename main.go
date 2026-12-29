@@ -131,9 +131,7 @@ func printCompletedChallenge(
 	fmt.Printf("%-12s %s\n", "Completed:", completed_color.Sprint(formatted_name))
 	fmt.Printf("%-12s %s\n", "Description:", description_color.Sprint(challenge_description))
 	fmt.Printf("%-12s %s\n", "Mission:", mission_color.Sprint(mission_name))
-	if !sniper {
-		fmt.Printf("%-12s %s\n", "Mode:", formatModes(challenge.Modes))
-	}
+	fmt.Printf("%-12s %s\n", "Mode:", formatModes(challenge.Modes))
 	fmt.Printf("%-12s %s\n", "Location:", location_color.Sprint(challenge_location))
 	fmt.Printf("%-12s %s\n", "Category:", category_color.Sprint(challenge.Category))
 	if !sniper {

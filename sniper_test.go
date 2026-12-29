@@ -45,6 +45,7 @@ func TestSniperChallengeOutputLayout(t *testing.T) {
 	want := "Completed:   A clean shot\n" +
 		"Description: Complete the objective.\n" +
 		"Mission:     The Pen and the Sword\n" +
+		"Mode:        Sniper Assassin\n" +
 		"Location:    Hantu Port\n" +
 		"Category:    assassination\n" +
 		"Mastery:     2/20\n" +
