@@ -21,6 +21,7 @@ type ChallengeTotals struct {
 type OutstandingReport struct {
 	Totals       ChallengeTotals
 	Destinations []OutstandingDestination
+	FilterLabels []string
 }
 
 type OutstandingDestination struct {
@@ -152,7 +153,12 @@ func outstandingMission(challenge ChallengeItem, catalog Catalog) ([]string, str
 // destinationID is empty for all destinations. Global challenges are listed
 // once in their own group and excluded from a destination-specific report.
 func buildOutstandingReport(catalog Catalog, profile PlayerProfile, destinationID string) OutstandingReport {
-	report := OutstandingReport{Destinations: []OutstandingDestination{}}
+	return buildFilteredOutstandingReport(catalog, profile, ChallengeFilters{DestinationID: destinationID})
+}
+
+func buildFilteredOutstandingReport(catalog Catalog, profile PlayerProfile, filters ChallengeFilters) OutstandingReport {
+	destinationID := filters.DestinationID
+	report := OutstandingReport{Destinations: []OutstandingDestination{}, FilterLabels: challengeFilterLabels(catalog, filters)}
 	names := destinationNames(catalog)
 	type groupKey struct {
 		id     string
@@ -167,12 +173,10 @@ func buildOutstandingReport(catalog Catalog, profile PlayerProfile, destinationI
 		}
 		groups[groupKey{id: destinationID}] = &OutstandingDestination{ID: destinationID, Name: name, Missions: []OutstandingMission{}}
 	}
-	for id, challenge := range catalog.Challenges {
+	for _, challenge := range queryChallenges(catalog, filters) {
+		id := challenge.Id
 		global := challenge.Type == "global"
 		destination := challengeDestination(challenge, catalog.Locations)
-		if destinationID != "" && (global || destination != destinationID) {
-			continue
-		}
 		key := groupKey{id: destination, global: global}
 		group := groups[key]
 		if group == nil {
@@ -192,13 +196,7 @@ func buildOutstandingReport(catalog Catalog, profile PlayerProfile, destinationI
 			report.Totals.Completed++
 			continue
 		}
-		category := challenge.Category
-		if category == "" {
-			category = "Uncategorized"
-		}
-		if challenge.Id == "" {
-			challenge.Id = id
-		}
+		category := challengeCategory(challenge)
 		name := challengeDisplayName(challenge)
 		missionIDs, missionName := outstandingMission(challenge, catalog)
 		entry := OutstandingChallenge{
@@ -258,6 +256,15 @@ func buildOutstandingReport(catalog Catalog, profile PlayerProfile, destinationI
 }
 
 func printOutstandingReport(report OutstandingReport) {
+	if len(report.FilterLabels) > 0 {
+		fmt.Println("Filters:", strings.Join(report.FilterLabels, "; "))
+		fmt.Println("Totals apply to matching challenges.")
+		fmt.Println()
+		if report.Totals.Total == 0 {
+			fmt.Println("No challenges match the selected filters.")
+			return
+		}
+	}
 	if len(report.Destinations) == 0 {
 		fmt.Println("No challenges found in the selected catalog.")
 		return

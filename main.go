@@ -159,8 +159,16 @@ func main() {
 	outstanding := flag.Bool("outstanding", false, "List outstanding challenges, then exit")
 	history := flag.Bool("history", false, "List first-observed challenge completions, newest first, then exit")
 	destination := flag.String("destination", "", "Filter --summary, --outstanding or --history by destination name or parent location ID")
+	var filterInput ChallengeFilterInput
+	flag.StringVar(&filterInput.Search, "search", "", "Search outstanding challenge names and descriptions (case-insensitive substring)")
+	flag.StringVar(&filterInput.Mission, "mission", "", "Filter outstanding challenges by exact mission title or contract ID")
+	flag.StringVar(&filterInput.Category, "category", "", "Filter outstanding challenges by category")
+	flag.StringVar(&filterInput.Mode, "mode", "", "Filter outstanding challenges by applicable game mode")
 	flag.Parse()
 	if err := validateReportFlags(*summary, *outstanding, *history, *destination); err != nil {
+		log.Fatal(err)
+	}
+	if err := validateChallengeFilterFlags(*outstanding, filterInput); err != nil {
 		log.Fatal(err)
 	}
 	home, err := os.UserHomeDir()
@@ -180,6 +188,10 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
+	}
+	filters, err := resolveChallengeFilters(catalog, destinationID, filterInput)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	var profile_path string
@@ -202,7 +214,7 @@ func main() {
 			log.Fatal(err)
 		}
 		if *outstanding {
-			printOutstandingReport(buildOutstandingReport(catalog, profile, destinationID))
+			printOutstandingReport(buildFilteredOutstandingReport(catalog, profile, filters))
 		} else {
 			printSummary(profile, catalog, destinationID)
 		}

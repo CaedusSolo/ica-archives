@@ -2,6 +2,16 @@ package main
 
 import "time"
 
+// ChallengeFilterInput holds user-facing names; resolveChallengeFilters turns
+// them into canonical values before querying the catalog.
+type ChallengeFilterInput struct {
+	Search, Mission, Category, Mode string
+}
+
+type ChallengeFilters struct {
+	DestinationID, MissionID, Search, Category, Mode string
+}
+
 // ChallengeCompletion records observation time, not the game's completion time.
 // Events in the same poll share a timestamp; their actual order is unknown.
 type ChallengeCompletion struct {

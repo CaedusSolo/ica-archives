@@ -13,6 +13,9 @@ go run . --summary
 go run . --summary --destination "Sapienza"
 go run . --outstanding
 go run . --outstanding --destination "Sapienza"
+go run . --outstanding --destination "Sapienza" --mission "World of Tomorrow"
+go run . --outstanding --destination "Paris" --search "poison"
+go run . --outstanding --category assassination --mode Story
 go run . --history
 go run . --history --destination "Paris"
 go run . --test
@@ -49,6 +52,38 @@ name, full displayed name (such as `Sapienza, Italy`), or parent location ID.
 Unknown or ambiguous names produce an error. Summary and outstanding reports read the
 profile once and exit; history reads the saved completion records and exits.
 The default command continues to monitor completions.
+
+## Challenge search and filters
+
+`--outstanding` supports four additional filters, which can be combined with
+each other and `--destination`. A challenge must match every supplied filter.
+
+- `--search`: a case-insensitive substring of the displayed challenge name or
+  description. Untranslated keys remain searchable when localization is missing.
+- `--mission`: an exact mission title or contract ID, case-insensitive. A destination
+  can disambiguate repeated titles; otherwise an ambiguity error lists matching IDs.
+  Mission matching uses applicability, including shared destination challenges and
+  known levels of a selected series. Existing mission grouping is preserved.
+- `--category`: an exact category, case-insensitive, such as `assassination`, `feats`,
+  or `classic`. `Uncategorized` selects challenges with no category.
+- `--mode`: an applicable mode, case-insensitive: `Story`, `Elusive Target`,
+  `Contracts`, `Sniper Assassin`, `Arcade`, `Escalation`, or `Special Assignment`.
+  `Unknown` selects challenges without an identified mode. Quote names with spaces.
+
+These flags require `--outstanding`; they do not change monitoring, summary, or
+history output. Unknown categories and modes produce errors listing available values.
+A mission outside the selected destination is rejected. Valid filters with no matches
+produce an explicit empty result.
+
+Filtered reports label their filters and calculate completed, outstanding, and total
+counts from matching challenges only. Completed matches contribute to the totals but
+are not listed as outstanding. Shared challenges still count once. A mode filter
+describes where a challenge can be completed, not the mode actually played.
+
+As with unfiltered reports, selecting a destination excludes global challenges.
+A mission filter without a destination can include applicable global challenges in
+their own group. The underlying query returns structured challenge definitions
+independently of completion status and terminal output, for reuse by the desktop app.
 
 ## Challenge completion history
 

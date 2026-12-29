@@ -30,7 +30,7 @@ Phase 2 — Progression tracking
 Phase 3 — User interface
 - [ ] Desktop/web GUI
 - [ ] Destination overview dashboard
-- [ ] Search and filter challenges
+- [x] Search and filter challenges (CLI, with a reusable query for the desktop app)
 - [ ] Bookmark challenges
 - [ ] Create a personal challenge checklist
 - [ ] Display recently completed challenges
