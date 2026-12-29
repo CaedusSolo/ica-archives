@@ -105,9 +105,11 @@ func TestFormatLocationName(t *testing.T) {
 
 func TestStripListTags(t *testing.T) {
 	for input, want := range map[string]string{
-		"<li>First objective</li><li>Second objective</li>": "First objective Second objective",
-		"  <li>First</li>\n<li>Second</li>  ":               "First \nSecond",
-		" Plain text ":                                      "Plain text", "": "", "<li></li>": "",
+		"<li>First objective</li><li>Second objective</li>": "First objective; Second objective",
+		"  <li>First</li>\n<li>Second</li>  ":               "First; Second",
+		"Complete the classics. <li>Silent Assassin</li>\r\n\t<li>Silent Assassin, Suit Only</li>\n<li>Sniper Assassin</li><li>Suit Only</li>": "Complete the classics. Silent Assassin; Silent Assassin, Suit Only; Sniper Assassin; Suit Only",
+		"<li>Single objective.</li>": "Single objective.",
+		" Plain text ":               "Plain text", "": "", "<li></li>": "",
 	} {
 		if got := stripListTags(input); got != want {
 			t.Errorf("%q: got %q, want %q", input, got, want)

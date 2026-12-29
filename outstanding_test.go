@@ -40,7 +40,7 @@ func TestOutstandingReportFiltersAndCounts(t *testing.T) {
 		t.Fatalf("wrong destination: %#v", destination)
 	}
 	entry := destination.Missions[0].Challenges[0]
-	if entry.ID != "pending" || entry.Name != "A challenge" || entry.Description != "First objective. Second objective." || entry.Mission != "The Showstopper" || entry.DestinationID != destination.ID {
+	if entry.ID != "pending" || entry.Name != "A challenge" || entry.Description != "First objective.; Second objective." || entry.Mission != "The Showstopper" || entry.DestinationID != destination.ID {
 		t.Fatalf("wrong entry: %#v", entry)
 	}
 	if !reflect.DeepEqual(entry.Modes, []string{modeContracts, modeStory}) || !reflect.DeepEqual(entry.MissionIDs, []string{"mission"}) {
@@ -117,7 +117,7 @@ func TestOutstandingReportOutput(t *testing.T) {
 	delete(catalog.Challenges, "unseen")
 	report := buildOutstandingReport(catalog, profile, "LOCATION_PARENT_PARIS")
 	output := captureOutput(t, func() { printOutstandingReport(report) })
-	want := "Paris\nCompleted:   1/2 (50.0%)\nOutstanding: 1\n\nMission: The Showstopper\n\nA challenge\n  First objective. Second objective.\n  Category: assassination\n\n"
+	want := "Paris\nCompleted:   1/2 (50.0%)\nOutstanding: 1\n\nMission: The Showstopper\n\nA challenge\n  First objective.; Second objective.\n  Category: assassination\n\n"
 	if output != want {
 		t.Fatalf("got:\n%s\nwant:\n%s", output, want)
 	}

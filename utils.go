@@ -4,6 +4,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 )
 
@@ -21,7 +22,10 @@ func loadJSON(path string, destination any) error {
 	return nil
 }
 
+var listItemBoundary = regexp.MustCompile(`</li>\s*<li>`)
+
 func stripListTags(desc string) string {
+	desc = listItemBoundary.ReplaceAllString(desc, "; ")
 	desc = strings.ReplaceAll(desc, "<li>", "")
 	desc = strings.ReplaceAll(desc, "</li>", " ")
 
