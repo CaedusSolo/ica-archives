@@ -296,8 +296,8 @@ func validateReportFlags(summary, outstanding bool, destination string) error {
 	if summary && outstanding {
 		return fmt.Errorf("--summary and --outstanding cannot be combined")
 	}
-	if destination != "" && !outstanding {
-		return fmt.Errorf("--destination requires --outstanding")
+	if destination != "" && !outstanding && !summary {
+		return fmt.Errorf("--destination requires --summary or --outstanding")
 	}
 	return nil
 }

@@ -149,7 +149,7 @@ func TestReportFlags(t *testing.T) {
 		wantError            bool
 	}{
 		{false, false, "", false}, {true, false, "", false}, {false, true, "", false},
-		{false, true, "Paris", false}, {true, true, "", true}, {false, false, "Paris", true}, {true, false, "Paris", true},
+		{false, true, "Paris", false}, {true, true, "", true}, {false, false, "Paris", true}, {true, false, "Paris", false},
 	} {
 		if err := validateReportFlags(tc.summary, tc.outstanding, tc.destination); (err != nil) != tc.wantError {
 			t.Errorf("%+v: %v", tc, err)

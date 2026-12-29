@@ -143,7 +143,12 @@ func arcadeProgress(id string, profile Extensions, contract MissionMetadata) str
 	return fmt.Sprintf("Series progress: %d/%d completed (current level %d)", current-1, total, current)
 }
 
-func printSummary(profile PlayerProfile, catalog Catalog) {
+func printSummary(profile PlayerProfile, catalog Catalog, destinationID string) {
+	statistics := buildCategoryStatistics(catalog, profile, destinationID)
+	catalog = summaryCatalog(catalog, destinationID)
+	if destinationID != "" {
+		fmt.Printf("Summary: %s\n\n", catalog.Locations.name(destinationID))
+	}
 	counts := make(map[string]ChallengeCount)
 	for id, challenge := range catalog.Challenges {
 		for _, mode := range challenge.Modes {
@@ -182,4 +187,5 @@ func printSummary(profile PlayerProfile, catalog Catalog) {
 	for _, id := range slices.Sorted(maps.Keys(catalog.Masteries)) {
 		fmt.Printf("  %s: %s\n", catalog.Locations.name(id), formatMasteryProgress(ChallengeItem{ParentLocationId: id}, profile.Extensions.Progression, catalog.Masteries))
 	}
+	printCategoryStatistics(statistics)
 }

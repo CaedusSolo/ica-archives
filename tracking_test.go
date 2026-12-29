@@ -108,7 +108,7 @@ func TestModeCountsDoNotSumSharedChallenges(t *testing.T) {
 		t.Fatalf("wrong scoped counts: %#v", counts)
 	}
 	output := captureOutput(t, func() {
-		printSummary(PlayerProfile{Extensions: Extensions{ChallengeProgression: progression}}, catalog)
+		printSummary(PlayerProfile{Extensions: Extensions{ChallengeProgression: progression}}, catalog, "")
 	})
 	if !strings.Contains(output, "Contracts: 1/1") || !strings.Contains(output, "Story: 1/3") {
 		t.Fatal(output)

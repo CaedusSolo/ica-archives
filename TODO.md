@@ -20,7 +20,7 @@ Phase 2 — Progression tracking
 - [x] Display challenge descriptions and XP rewards
 - [x] Display outstanding challenges
 - [x] Display destination completion percentages
-- [ ] Display completion statistics by challenge category
+- [x] Display completion statistics by challenge category
 - [ ] Track unlocked and locked equipment
 - [ ] Display equipment unlock requirements
 - [ ] Track completed mission stories

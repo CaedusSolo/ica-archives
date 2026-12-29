@@ -152,9 +152,9 @@ func printCompletedChallenge(
 
 func main() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
-	summary := flag.Bool("summary", false, "Show current challenge, contract, Arcade and mastery progress, then exit")
+	summary := flag.Bool("summary", false, "Show challenge totals by mode and category, contract, Arcade and mastery progress, then exit")
 	outstanding := flag.Bool("outstanding", false, "List outstanding challenges, then exit")
-	destination := flag.String("destination", "", "Filter --outstanding by destination name or parent location ID")
+	destination := flag.String("destination", "", "Filter --summary or --outstanding by destination name or parent location ID")
 	flag.Parse()
 	if err := validateReportFlags(*summary, *outstanding, *destination); err != nil {
 		log.Fatal(err)
@@ -200,7 +200,7 @@ func main() {
 		if *outstanding {
 			printOutstandingReport(buildOutstandingReport(catalog, profile, destinationID))
 		} else {
-			printSummary(profile, catalog)
+			printSummary(profile, catalog, destinationID)
 		}
 		return
 	}

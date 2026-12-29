@@ -10,17 +10,25 @@ your `localization.json` file in the working directory:
 ```sh
 go run .
 go run . --summary
+go run . --summary --destination "Sapienza"
 go run . --outstanding
 go run . --outstanding --destination "Sapienza"
 go run . --test
 ```
 
 The default command polls the player profile every two seconds. `--summary`
-prints current challenge totals by applicable mode, known contract completion,
+prints current challenge totals by applicable mode and category, known contract completion,
 Arcade series progression, and mastery, then exits. `--test` retains the existing
 test-profile path under `~/peacock-test`; catalogs still come from `~/peacock`.
 `--test` can be combined with either report command. `--summary` and
 `--outstanding` are mutually exclusive.
+
+Category statistics show completed, outstanding, total, and completion percentage
+for each category within each destination. They use the full catalog, including
+completed challenges and challenges absent from the profile. Global challenges
+have their own section. Each challenge ID is counted once, even when it applies
+to several modes. `--summary --destination` filters every summary section to the
+selected destination and includes Arcade series with a level at that destination.
 
 `--outstanding` lists incomplete catalog challenges by destination and mission,
 including challenges absent from the player profile. Each destination shows
@@ -34,7 +42,7 @@ game modes can complete a challenge. Challenges associated with multiple mission
 group listing those missions. Global challenges appear once in their own section and are excluded when a
 destination is selected. Shared challenges are counted once per report.
 
-`--destination` requires `--outstanding` and accepts a case-insensitive short
+`--destination` requires `--summary` or `--outstanding` and accepts a case-insensitive short
 name, full displayed name (such as `Sapienza, Italy`), or parent location ID.
 Unknown or ambiguous names produce an error. Both report commands read the
 profile once and exit; the default command continues to monitor completions.
