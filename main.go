@@ -85,7 +85,7 @@ func resolveMissionName(challenge ChallengeItem, missions map[string]MissionMeta
 		for _, id := range challenge.InclusionData.ContractIds {
 			title := id
 			if mission, exists := missions[id]; exists {
-				title = mission.Title
+				title = missionDisplayTitle(mission)
 			}
 			if !slices.Contains(titles, title) {
 				titles = append(titles, title)
@@ -108,11 +108,8 @@ func printCompletedChallenge(
 	mastery_lookup map[string]MasteryFile,
 	sniperTrack ...string,
 ) {
-	formatted_name := resolveLocalization(challenge.Name)
-
-	challenge_description := stripListTags(
-		resolveLocalization(challenge.Description),
-	)
+	formatted_name := challengeDisplayName(challenge)
+	challenge_description := challengeDisplayDescription(challenge)
 
 	mission_name := resolveMissionName(challenge, mission_lookup)
 	challenge_location := challenge.Location
@@ -156,20 +153,30 @@ func printCompletedChallenge(
 func main() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
 	summary := flag.Bool("summary", false, "Show current challenge, contract, Arcade and mastery progress, then exit")
+	outstanding := flag.Bool("outstanding", false, "List outstanding challenges, then exit")
+	destination := flag.String("destination", "", "Filter --outstanding by destination name or parent location ID")
 	flag.Parse()
+	if err := validateReportFlags(*summary, *outstanding, *destination); err != nil {
+		log.Fatal(err)
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	localizationFile, err := loadLocalizationFile("localization.json")
+	localization_lookup, err = loadLocalization(home, "localization.json")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	localization_lookup = buildLocalizationLookup(localizationFile)
-
 	catalog := loadCatalog(home)
+	destinationID := ""
+	if *destination != "" {
+		destinationID, err = resolveDestination(*destination, catalog)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 
 	var profile_path string
 
@@ -185,12 +192,16 @@ func main() {
 		}
 	}
 
-	if *summary {
+	if *summary || *outstanding {
 		profile, err := loadPlayerProfile(profile_path)
 		if err != nil {
 			log.Fatal(err)
 		}
-		printSummary(profile, catalog)
+		if *outstanding {
+			printOutstandingReport(buildOutstandingReport(catalog, profile, destinationID))
+		} else {
+			printSummary(profile, catalog)
+		}
 		return
 	}
 	monitorProfile(profile_path, home, catalog)

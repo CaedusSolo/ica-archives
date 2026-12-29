@@ -94,7 +94,7 @@ func printProfileChanges(before, after PlayerProfile, catalog Catalog) {
 			continue
 		}
 		fmt.Printf("Contract completed: %s\nMode:        Contracts (%s)\nLocation:    %s\n\n",
-			contract.Title, contract.Type, catalog.Locations.name(catalog.Locations.parent(contract.Location)))
+			missionDisplayTitle(contract), contract.Type, catalog.Locations.name(catalog.Locations.parent(contract.Location)))
 	}
 	for _, id := range slices.Sorted(maps.Keys(catalog.Contracts)) {
 		contract := catalog.Contracts[id]
@@ -106,7 +106,7 @@ func printProfileChanges(before, after PlayerProfile, catalog Catalog) {
 		if previous == current {
 			continue
 		}
-		fmt.Printf("Arcade:      %s\n%s\n\n", contract.Title, current)
+		fmt.Printf("Arcade:      %s\n%s\n\n", missionDisplayTitle(contract), current)
 	}
 	// Sniper mastery can advance on a run without completing a new challenge.
 	for _, id := range slices.Sorted(maps.Keys(catalog.Masteries)) {
@@ -175,7 +175,7 @@ func printSummary(profile PlayerProfile, catalog Catalog) {
 	for _, id := range slices.Sorted(maps.Keys(catalog.Contracts)) {
 		contract := catalog.Contracts[id]
 		if contract.Type == "arcade" && contract.GroupDefinition != nil {
-			fmt.Printf("  %s: %s\n", contract.Title, arcadeProgress(id, profile.Extensions, contract))
+			fmt.Printf("  %s: %s\n", missionDisplayTitle(contract), arcadeProgress(id, profile.Extensions, contract))
 		}
 	}
 	fmt.Println("Mastery:")

@@ -100,8 +100,9 @@ func printSniperMasteryUpdate(location string, sub MasterySubPackage, profile Pl
 	var titles []string
 	for _, contract := range catalog.Contracts {
 		if contract.Type == "sniper" && catalog.Locations.parent(contract.Location) == location {
-			if !slices.Contains(titles, contract.Title) {
-				titles = append(titles, contract.Title)
+			title := missionDisplayTitle(contract)
+			if !slices.Contains(titles, title) {
+				titles = append(titles, title)
 			}
 		}
 	}

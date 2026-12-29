@@ -18,8 +18,8 @@ Phase 1 — Core functionality
 
 Phase 2 — Progression tracking
 - [x] Display challenge descriptions and XP rewards
-- [ ] Display outstanding challenges
-- [ ] Display destination completion percentages
+- [x] Display outstanding challenges
+- [x] Display destination completion percentages
 - [ ] Display completion statistics by challenge category
 - [ ] Track unlocked and locked equipment
 - [ ] Display equipment unlock requirements

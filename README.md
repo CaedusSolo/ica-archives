@@ -10,6 +10,8 @@ your `localization.json` file in the working directory:
 ```sh
 go run .
 go run . --summary
+go run . --outstanding
+go run . --outstanding --destination "Sapienza"
 go run . --test
 ```
 
@@ -17,7 +19,32 @@ The default command polls the player profile every two seconds. `--summary`
 prints current challenge totals by applicable mode, known contract completion,
 Arcade series progression, and mastery, then exits. `--test` retains the existing
 test-profile path under `~/peacock-test`; catalogs still come from `~/peacock`.
-The flags can be combined.
+`--test` can be combined with either report command. `--summary` and
+`--outstanding` are mutually exclusive.
+
+`--outstanding` lists incomplete catalog challenges by destination and mission,
+including challenges absent from the player profile. Each destination shows
+completed/total counts, a completion percentage, and the outstanding count.
+Within each destination, missions and their challenges are sorted by name.
+Destination-wide challenges follow the named missions, and each challenge shows
+its category. Challenges tied to a map variant are grouped with that variant's
+primary mission (for example, movie-set challenges under The Icon). Parent-location
+challenges remain destination-wide. This grouping does not restrict which other
+game modes can complete a challenge. Challenges associated with multiple missions appear once in a
+group listing those missions. Global challenges appear once in their own section and are excluded when a
+destination is selected. Shared challenges are counted once per report.
+
+`--destination` requires `--outstanding` and accepts a case-insensitive short
+name, full displayed name (such as `Sapienza, Italy`), or parent location ID.
+Unknown or ambiguous names produce an error. Both report commands read the
+profile once and exit; the default command continues to monitor completions.
+
+Localization combines the hashed `localization.json` export with Peacock's
+English overrides in `~/peacock/resources/locale.json`. The overrides supply
+Peacock-specific challenge and mission names. If a key is missing from both
+sources, output preserves the raw name, description, or mission-title key.
+Unavailable labels are used only when the source text is empty. Updating the
+base export supplies missing game text.
 
 ## Supported progress
 
@@ -55,8 +82,8 @@ already shows the mastery change, no duplicate mastery update is printed.
 Contract totals cover the known local and bundled Featured catalog, not all
 published contracts. Played entries are not counted as completed without their
 `Completed` flag. Replays of already-completed contracts are not new completion
-events. Unknown metadata is shown using IDs; missing localization keeps the
-localization key. Failed Elusive attempts, lockouts, and full playthrough history
+events. Unknown metadata is shown using IDs; untranslated keys remain visible
+in output. Failed Elusive attempts, lockouts, and full playthrough history
 are not inferred from incomplete challenges.
 
 ## Tests
