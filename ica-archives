@@ -1,0 +1,25 @@
+#!/bin/sh
+# Launch the Wails development app from this checkout.
+set -eu
+
+usage() {
+    printf '%s\n' 'Usage: ./ica-archives [--test]' '' \
+        'Launch the ICA Archives desktop app with automatic rebuilding.' \
+        '  --test      Load the Peacock test profile.' \
+        '  -h, --help  Show this help.'
+}
+
+test_mode=false
+for argument in "$@"; do
+    case "$argument" in
+        --test) test_mode=true ;;
+        -h|--help) usage; exit 0 ;;
+        *) printf 'Unknown argument: %s\n\n' "$argument" >&2; usage >&2; exit 2 ;;
+    esac
+done
+
+cd -- "$(dirname -- "$0")"
+if [ "$test_mode" = true ]; then
+    exec go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev -appargs "--test"
+fi
+exec go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev

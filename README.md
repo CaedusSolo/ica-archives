@@ -20,16 +20,29 @@ See [design attribution](docs/design.md) for the source and license information.
 Run the desktop development app from the repository root:
 
 ```sh
-go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev
+./ica-archives
 ```
 
-To use the same test profile as the CLI, forward the flag to the app:
+To use the same test profile as the CLI:
 
 ```sh
+./ica-archives --test
+```
+
+The launcher starts Wails development mode with automatic rebuilding; press Ctrl+C
+to stop it. It uses the pinned Wails version, so no separate Wails CLI installation
+is required. Go and the platform's native development tools are still required.
+Run `./ica-archives --help` for usage. You can also launch it by its full path from
+another working directory.
+
+The underlying commands remain available:
+
+```sh
+go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev
 go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev -appargs "--test"
 ```
 
-With the Wails CLI installed, the equivalent is `wails dev -appargs "--test"`.
+With the Wails CLI installed, the test-mode equivalent is `wails dev -appargs "--test"`.
 For an already-built app, start its executable directly:
 
 ```sh
