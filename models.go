@@ -10,6 +10,42 @@ type ChallengeFilterInput struct {
 
 type ChallengeFilters struct {
 	DestinationID, MissionID, Search, Category, Mode string
+	GlobalOnly                                       bool
+}
+
+type DesktopDestination struct {
+	DestinationCategoryStatistics
+	Mastery string
+}
+
+type DesktopMission struct {
+	ID, Name       string
+	DestinationIDs []string
+}
+
+type DesktopSnapshot struct {
+	TestMode           bool
+	Revision           uint64
+	CheckedAt          time.Time
+	ProfileID, Warning string
+	Totals             ChallengeTotals
+	Destinations       []DesktopDestination
+	Missions           []DesktopMission
+	Categories, Modes  []string
+	Recent             []HistoryEntry
+	HistoryCount       int
+}
+
+type DesktopChallenge struct {
+	OutstandingChallenge
+	Destination string
+	Completed   bool
+	MasteryXP   int
+}
+
+type DesktopChallengeReport struct {
+	Totals     ChallengeTotals
+	Challenges []DesktopChallenge
 }
 
 // ChallengeCompletion records observation time, not the game's completion time.

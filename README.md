@@ -1,8 +1,76 @@
 # ICA Archives
 
-A CLI progress tracker for Hitman World of Assassination using local Peacock data.
+A desktop and CLI progress tracker for Hitman World of Assassination using local Peacock data.
 
-## Running
+## Desktop app
+
+The first desktop interface uses Wails v2 with a plain HTML/CSS/JavaScript frontend.
+It includes a destination overview with mastery and completion totals, a searchable
+challenge browser with a detail panel, and completion history. Challenge filters can
+be combined with outstanding/completed/all status; global challenges have their own
+selection. The same Go catalog, applicability rules, and history store power both interfaces.
+
+The interface adapts the supplied Tailwind Plus **Transmit** design: a pale fixed
+sidebar, vertical identity strip, pastel waveform, spacious content rows, and a
+bottom profile-status bar. Satoshi fonts and the decorative SVG are bundled locally,
+so rendering does not require an internet connection. The design is implemented in
+plain CSS and JavaScript; no Next.js server or Tailwind build step is needed.
+See [design attribution](docs/design.md) for the source and license information.
+
+Run the desktop development app from the repository root:
+
+```sh
+go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev
+```
+
+To use the same test profile as the CLI, forward the flag to the app:
+
+```sh
+go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 dev -appargs "--test"
+```
+
+With the Wails CLI installed, the equivalent is `wails dev -appargs "--test"`.
+For an already-built app, start its executable directly:
+
+```sh
+"./build/bin/ICA Archives.app/Contents/MacOS/ICA Archives" --test
+```
+
+Test mode reads `~/peacock-test/userdata/users/c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json`,
+while catalog data still comes from `~/peacock`. Its history uses the separate
+`peacock-test` directory. The window title and connection status identify test mode.
+
+Build a packaged app:
+
+```sh
+go run github.com/wailsapp/wails/v2/cmd/wails@v2.17.0 build
+```
+
+On macOS the result is `build/bin/ICA Archives.app`. The Wails build requires the
+platform's native development tools; see [Wails installation](https://v2.wails.io/docs/gettingstarted/installation/).
+There is no frontend package-install or bundling step. The `gui` build tag selects
+the desktop entry point; ordinary `go run .` and `go test ./...` retain the CLI and
+do not require compiling the native window code.
+
+The desktop currently uses `~/peacock` and the same first-profile selection as the
+CLI. It looks for the localization export at its remembered location, in
+`ica-archives/localization.json` under the user configuration directory, in the
+working directory, or next to the executable. If missing, use **Choose localization
+export…** to select the existing file. The app validates it and remembers the path
+in `ica-archives/desktop-settings.json` under the user configuration directory.
+It does not copy or bundle your localization export or Peacock data.
+
+While the window is open, the frontend refreshes the profile every two seconds and
+records newly observed completions. Failed reads keep the last successful view, with
+an error message; failed history writes are retried. Startup does not backfill earlier
+completions. Only one desktop instance per profile mode is allowed. Avoid running the CLI monitor for
+the same player at the same time, since the history store has a single writer.
+
+The desktop backend tests use temporary fixtures and cover startup, filtering,
+completion detection, malformed profile reads, history retries, localization selection,
+and concurrent UI requests. Native builds have been checked on macOS arm64.
+
+## Running the CLI
 
 The app currently reads Peacock from `~/peacock`. Run from this repository with
 your `localization.json` file in the working directory:

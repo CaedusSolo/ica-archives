@@ -28,12 +28,12 @@ Phase 2 — Progression tracking
 - [ ] Track mission completion history
 
 Phase 3 — User interface
-- [ ] Desktop/web GUI
-- [ ] Destination overview dashboard
-- [x] Search and filter challenges (CLI, with a reusable query for the desktop app)
+- [x] Desktop/web GUI (initial Wails desktop interface)
+- [x] Destination overview dashboard
+- [x] Search and filter challenges (CLI and desktop)
 - [ ] Bookmark challenges
 - [ ] Create a personal challenge checklist
-- [ ] Display recently completed challenges
+- [x] Display recently completed challenges
 - [ ] Desktop notifications for newly completed challenges
 - [ ] Application settings
 

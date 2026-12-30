@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ICA Archives</title>
+  <link rel="preload" href="assets/fonts/satoshi-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to archive</a>
+  <aside class="sidebar">
+    <div class="identity-strip" aria-hidden="true"><span>World of Assassination</span><strong>Every challenge. Every destination.</strong><span class="strip-line"></span><span>ICA / 47</span></div>
+    <div class="sidebar-content">
+      <div class="archive-cover" aria-hidden="true">
+        <div class="cover-top"><span>INTERNATIONAL CONTRACT AGENCY</span><span>0047</span></div>
+        <div class="cover-orbit"></div>
+        <div class="cover-title">ICA<br>Archives<span class="cover-period">.</span></div>
+        <div class="cover-bottom"><span>FIELD RECORDS<br>WORLD OF ASSASSINATION</span><span class="barcode"></span></div>
+      </div>
+      <div class="brand">ICA Archives</div>
+      <p class="sidebar-intro">A record of every objective.<br>A plan for what comes next.</p>
+      <section class="about"><h2 class="sidebar-heading"><span class="tiny-wave" aria-hidden="true"></span> About the archive</h2><p>Your personal field records from the World of Assassination. Track challenges, explore destinations, and follow your mastery.</p></section>
+      <nav aria-label="Main navigation">
+        <h2 class="sidebar-heading">Explore your records</h2>
+        <button class="nav-item active" data-page="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">◫</span><span>Overview</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+        <button class="nav-item" data-page="challenges"><span class="nav-icon" aria-hidden="true">◎</span><span>Challenges</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+        <button class="nav-item" data-page="history"><span class="nav-icon" aria-hidden="true">◷</span><span>Completion history</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+      </nav>
+      <p class="sidebar-footnote">Your progress, kept locally.</p>
+    </div>
+  </aside>
+  <main id="main-content" tabindex="-1">
+    <div class="waveform" aria-hidden="true"></div>
+    <div class="main-content">
+      <header class="page-header"><p class="eyebrow">Your personal field records</p><h1 id="page-title">Destination overview</h1><p id="page-subtitle">Your progress across the World of Assassination.</p></header>
+      <div id="error" class="notice error" role="alert" hidden></div>
+      <button id="choose-localization" class="button secondary" hidden>Choose localization export…</button>
+      <div id="warning" class="notice" role="status" hidden></div>
+      <div id="loading" class="loading" role="status"><span class="spinner"></span> Opening your archive…</div>
+      <div id="workspace" hidden>
+        <section id="overview-page" aria-label="Destination overview">
+          <div class="stats"><article><span>Completed</span><strong id="stat-completed">—</strong><small id="stat-total"></small></article><article><span>Outstanding</span><strong id="stat-outstanding">—</strong><small>Still to complete</small></article><article><span>Completion</span><strong id="stat-percent">—</strong><small>Including global challenges</small></article></div>
+          <div class="section-heading"><h2>Destinations</h2><span id="destination-count" class="mono muted"></span></div>
+          <div id="destinations" class="destination-list"></div>
+          <div class="section-heading"><h2>Recently completed</h2><button class="text-button" id="view-history">View history <span aria-hidden="true">→</span></button></div>
+          <div id="recent" class="recent-list"></div>
+        </section>
+        <section id="challenges-page" aria-label="Challenges" hidden>
+          <form id="filters" class="filters">
+            <label class="search-field">Search challenges<input id="search" type="search" placeholder="Search names or descriptions…" autocomplete="off"></label>
+            <label>Destination<select id="destination"><option value="">All destinations</option></select></label>
+            <label>Mission<select id="mission"><option value="">All applicable missions</option></select></label>
+            <label>Category<select id="category"><option value="">All categories</option></select></label>
+            <label>Mode<select id="mode"><option value="">All applicable modes</option></select></label>
+            <label>Status<select id="status"><option value="outstanding">Outstanding</option><option value="completed">Completed</option><option value="all">All challenges</option></select></label>
+            <button type="button" id="clear-filters" class="text-button">Reset filters</button>
+          </form>
+          <div class="results-heading"><span id="result-count" role="status"></span><span class="muted">Mission and mode describe applicability.</span></div>
+          <div class="challenge-layout"><div class="challenge-results"><div id="challenge-list" class="challenge-list"></div><button id="more-challenges" class="button secondary more" hidden>Show more challenges</button></div><aside id="detail" class="detail-panel" aria-label="Challenge details" tabindex="-1"><p class="muted">Select a challenge to view its details.</p></aside></div>
+        </section>
+        <section id="history-page" aria-label="Completion history" hidden>
+          <div class="history-toolbar"><p>First observed completions, newest first. History begins while ICA Archives is monitoring.</p><label>Destination<select id="history-destination"><option value="">All destinations</option></select></label></div>
+          <div id="history-list" class="history-list"></div><button id="more-history" class="button secondary more" hidden>Show more records</button>
+        </section>
+      </div>
+      <footer class="page-footer"><span class="tiny-wave" aria-hidden="true"></span> ICA Archives <span>World of Assassination</span></footer>
+    </div>
+  </main>
+  <aside class="sync-dock" aria-label="Profile connection">
+    <span class="sync-symbol" aria-hidden="true">◎</span>
+    <div class="sync-profile"><div class="connection"><span id="connection-dot"></span><strong id="connection-label">Connecting</strong></div><p id="profile-label">Loading your Peacock profile…</p></div>
+    <div class="sync-time"><span class="mono">Auto refresh · 2s</span><span id="last-checked">Waiting for profile</span></div>
+    <button id="refresh" class="button secondary" aria-label="Refresh profile"><span aria-hidden="true">↻</span> Refresh</button>
+  </aside>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

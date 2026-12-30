@@ -130,6 +130,9 @@ func queryChallenges(catalog Catalog, filters ChallengeFilters) []ChallengeItem 
 	contracts := missionFilterContracts(catalog, filters.MissionID, filters.DestinationID)
 	matches := []ChallengeItem{}
 	for id, challenge := range catalog.Challenges {
+		if filters.GlobalOnly && challenge.Type != "global" {
+			continue
+		}
 		if filters.DestinationID != "" && (challenge.Type == "global" || challengeDestination(challenge, catalog.Locations) != filters.DestinationID) {
 			continue
 		}

@@ -6,7 +6,6 @@ import (
 	"github.com/fatih/color"
 	"log"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -153,7 +152,7 @@ func printCompletedChallenge(
 	fmt.Println()
 }
 
-func main() {
+func runCLI() {
 	test_mode := flag.Bool("test", false, "Enable test mode")
 	summary := flag.Bool("summary", false, "Show challenge totals by mode and category, contract, Arcade and mastery progress, then exit")
 	outstanding := flag.Bool("outstanding", false, "List outstanding challenges, then exit")
@@ -194,18 +193,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	var profile_path string
-
-	if *test_mode {
-		profile_path = filepath.Join(
-			home, "peacock-test", "userdata", "users",
-			"c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json",
-		)
-	} else {
-		profile_path, err = findPlayerProfile(home)
-		if err != nil {
-			log.Fatal(err)
-		}
+	profile_path, err := resolvePlayerProfile(home, *test_mode)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	if *summary || *outstanding {

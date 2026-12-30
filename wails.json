@@ -1,0 +1,15 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ICA Archives",
+  "outputfilename": "ICA Archives",
+  "build:tags": "gui",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "assetdir": "frontend",
+  "info": {
+    "productName": "ICA Archives",
+    "productVersion": "0.1.0",
+    "comments": "A local Hitman World of Assassination progress tracker"
+  }
+}

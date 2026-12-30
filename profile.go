@@ -33,3 +33,10 @@ func findPlayerProfile(home string) (string, error) {
 
 	return profiles[0], nil
 }
+
+func resolvePlayerProfile(home string, testMode bool) (string, error) {
+	if testMode {
+		return filepath.Join(home, "peacock-test", "userdata", "users", "c291cd1f-35a2-4d6e-8ab3-4ce4852724a3.json"), nil
+	}
+	return findPlayerProfile(home)
+}
