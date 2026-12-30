@@ -4,8 +4,9 @@ ICA Archives adapts the Tailwind Plus **Transmit** template supplied with this
 project's design request (`tailwind-plus-transmit/transmit-js`). The sidebar,
 vertical identity strip, typography, pastel waveform, editorial content rows,
 and translucent bottom bar follow that template. The bottom bar displays profile
-connection status and refresh controls. The archive cover is an ICA-specific CSS
-illustration; podcast imagery and audio functionality are not included.
+connection status and refresh controls. The archive cover uses the supplied
+`frontend/assets/logo.jpg` with an “ICA Archives” text overlay at the bottom;
+podcast imagery and audio functionality are not included.
 
 The implementation lives in `frontend/index.html`, `frontend/styles.css`, and
 `frontend/app.js`. It uses plain CSS equivalents of the template's Tailwind styles
