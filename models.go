@@ -15,7 +15,17 @@ type ChallengeFilters struct {
 
 type DesktopDestination struct {
 	DestinationCategoryStatistics
-	Mastery string
+	Mastery                        string
+	DisplayTitle, Country, Mission string
+	Description, DescriptionSource string
+	MasteryTracks                  []DesktopMasteryTrack
+}
+
+type DesktopMasteryTrack struct {
+	ID, Label       string
+	Level, MaxLevel int
+	XP              int
+	Known           bool
 }
 
 type DesktopMission struct {
@@ -202,6 +212,7 @@ type MissionFile struct {
 type MissionMetadata struct {
 	Id              string
 	Title           string
+	Description     string
 	Location        string
 	Type            string
 	InGroup         string

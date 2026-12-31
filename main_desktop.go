@@ -15,7 +15,9 @@ import (
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-//go:embed all:frontend
+// Only ship runtime assets, not design references or generated bindings.
+//go:embed frontend/index.html frontend/styles.css frontend/app.js frontend/assets/logo.jpg frontend/assets/ambrose.jpg frontend/assets/bangkok.jpg frontend/assets/berlin.jpg frontend/assets/waveform.svg frontend/assets/fonts/*.woff2
+//go:embed frontend/assets/carpathian-mountains.jpg frontend/assets/chongqing.webp frontend/assets/colorado.jpeg frontend/assets/dartmoor.jpg
 var desktopAssets embed.FS
 
 func main() {

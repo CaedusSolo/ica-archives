@@ -173,11 +173,7 @@ func (app *DesktopApp) snapshot(checkedAt time.Time, warning string) DesktopSnap
 		Categories: []string{}, Modes: []string{}, HistoryCount: len(recent), Recent: recent[:min(6, len(recent))],
 	}
 	for _, destination := range statistics.Destinations {
-		mastery := ""
-		if !destination.Global && destination.ID != "" {
-			mastery = formatMasteryProgress(ChallengeItem{ParentLocationId: destination.ID}, app.profile.Extensions.Progression, app.catalog.Masteries)
-		}
-		snapshot.Destinations = append(snapshot.Destinations, DesktopDestination{DestinationCategoryStatistics: destination, Mastery: mastery})
+		snapshot.Destinations = append(snapshot.Destinations, desktopDestination(destination, app.catalog, app.profile.Extensions.Progression))
 	}
 	for _, challenge := range app.catalog.Challenges {
 		snapshot.Categories = append(snapshot.Categories, challengeCategory(challenge))

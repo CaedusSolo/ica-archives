@@ -13,9 +13,11 @@ type LocationIndex struct {
 type LocationDefinition struct {
 	Id                string
 	DisplayNameLocKey string
+	DescriptionLocKey string
 	Properties        struct {
 		ParentLocation          string
 		ExcludeParentChallenges bool
+		Order                   int
 	}
 }
 

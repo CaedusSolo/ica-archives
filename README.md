@@ -10,6 +10,19 @@ challenge browser with a detail panel, and completion history. Challenge filters
 be combined with outstanding/completed/all status; global challenges have their own
 selection. The same Go catalog, applicability rules, and history store power both interfaces.
 
+Opening a destination shows its hero, live mastery and challenge totals, and four
+tabs. **Overview** displays a localized location description when the catalog
+provides one, otherwise the primary mission's in-game briefing, labelled as such.
+The primary mission follows Peacock's sublocation order, with contract ID breaking
+ties. **Challenges** retains search, mission grouping, and collapsible filters;
+selecting a challenge opens its details in a dialog. Resetting filters stays within
+the destination. **Mastery** shows the destination level and recorded XP, or each
+Sniper rifle's separate track. **Unlocks** is intentionally blank for now.
+Ambrose Island, Bangkok, Berlin, Carpathian Mountains, Chongqing, Colorado, and
+Dartmoor use the supplied destination artwork in `frontend/assets`. Other
+destinations use the green title panel until artwork is supplied. Runtime assets are explicitly embedded in
+`main_desktop.go`, so design-reference screenshots are not packaged.
+
 The interface adapts the supplied Tailwind Plus **Transmit** design: a pale fixed
 sidebar, vertical identity strip, pastel waveform, spacious content rows, and a
 bottom profile-status bar. Satoshi fonts and the decorative SVG are bundled locally,

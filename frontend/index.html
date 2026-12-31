@@ -46,26 +46,52 @@
           <div id="recent" class="recent-list"></div>
         </section>
         <section id="challenges-page" aria-label="Challenges" hidden>
+          <div id="destination-header" hidden>
+            <div class="destination-breadcrumb"><button id="back-destinations" class="text-button"><span aria-hidden="true">←</span> Destinations</button><span aria-hidden="true">/</span><span id="destination-breadcrumb-name"></span></div>
+            <article class="destination-hero">
+              <img id="destination-art" alt="" hidden>
+              <div class="destination-hero-copy"><p id="destination-country"></p><h1 id="destination-title"></h1><p id="destination-mission"></p><p id="destination-intro"></p></div>
+            </article>
+            <div class="destination-stats">
+              <article><h2>Mastery</h2><strong id="destination-mastery-value"></strong><div id="destination-mastery-progress"></div></article>
+              <article><h2>Challenges</h2><strong id="destination-challenges-value"></strong><div id="destination-challenges-progress"></div></article>
+              <article><h2>Outstanding</h2><strong id="destination-outstanding-value"></strong><p>Challenges remaining</p></article>
+            </div>
+            <div class="destination-tabs" role="tablist" aria-label="Destination sections">
+              <button id="tab-overview" role="tab" data-destination-tab="overview" aria-controls="destination-overview" aria-selected="false" tabindex="-1">Overview</button>
+              <button id="tab-challenges" role="tab" data-destination-tab="challenges" aria-controls="challenge-content" aria-selected="true">Challenges</button>
+              <button id="tab-mastery" role="tab" data-destination-tab="mastery" aria-controls="destination-mastery" aria-selected="false" tabindex="-1">Mastery</button>
+              <button id="tab-unlocks" role="tab" data-destination-tab="unlocks" aria-controls="destination-unlocks" aria-selected="false" tabindex="-1">Unlocks</button>
+            </div>
+          </div>
+          <section id="destination-overview" class="destination-tab-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" hidden><h2 id="destination-overview-heading"></h2><p id="destination-description"></p></section>
+          <section id="destination-mastery" class="destination-tab-panel" role="tabpanel" aria-labelledby="tab-mastery" tabindex="0" hidden><h2>Mastery progression</h2><div id="destination-mastery-tracks"></div></section>
+          <section id="destination-unlocks" class="destination-tab-panel" role="tabpanel" aria-labelledby="tab-unlocks" tabindex="0" hidden></section>
+          <div id="challenge-content">
           <form id="filters" class="filters">
-            <label class="search-field">Search challenges<input id="search" type="search" placeholder="Search names or descriptions…" autocomplete="off"></label>
-            <label>Destination<select id="destination"><option value="">All destinations</option></select></label>
+            <div class="challenge-search"><label class="search-field"><span class="sr-only">Search challenges</span><input id="search" type="search" placeholder="Search challenges…" autocomplete="off"></label><button id="toggle-filters" type="button" class="button" aria-expanded="true" aria-controls="filter-options"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v3l-6 7v6l-4-2v-4L4 7z"/></svg>Filters</button></div>
+            <div id="filter-options" class="filter-options">
+            <label id="destination-filter-label">Destination<select id="destination"><option value="">All destinations</option></select></label>
             <label>Mission<select id="mission"><option value="">All applicable missions</option></select></label>
             <label>Category<select id="category"><option value="">All categories</option></select></label>
             <label>Mode<select id="mode"><option value="">All applicable modes</option></select></label>
             <label>Status<select id="status"><option value="outstanding">Outstanding</option><option value="completed">Completed</option><option value="all">All challenges</option></select></label>
             <button type="button" id="clear-filters" class="text-button">Reset filters</button>
+            </div>
           </form>
+          <div id="filter-chips" class="filter-chips" aria-label="Active challenge filters"></div>
           <div class="results-heading"><span id="result-count" role="status"></span><span class="muted">Mission and mode describe applicability.</span></div>
-          <div class="challenge-layout"><div class="challenge-results"><div id="challenge-list" class="challenge-list"></div><button id="more-challenges" class="button secondary more" hidden>Show more challenges</button></div><aside id="detail" class="detail-panel" aria-label="Challenge details" tabindex="-1"><p class="muted">Select a challenge to view its details.</p></aside></div>
+          <div class="challenge-layout"><div class="challenge-results"><div id="challenge-list" class="challenge-list"></div><button id="more-challenges" class="button secondary more" hidden>Show more challenges</button></div></div>
+          </div>
         </section>
         <section id="history-page" aria-label="Completion history" hidden>
           <div class="history-toolbar"><p>First observed completions, newest first. History begins while ICA Archives is monitoring.</p><label>Destination<select id="history-destination"><option value="">All destinations</option></select></label></div>
           <div id="history-list" class="history-list"></div><button id="more-history" class="button secondary more" hidden>Show more records</button>
         </section>
       </div>
-      <footer class="page-footer"><span class="tiny-wave" aria-hidden="true"></span> ICA Archives <span>World of Assassination</span></footer>
     </div>
   </main>
+  <dialog id="detail" class="detail-panel" aria-label="Challenge details"></dialog>
   <aside class="sync-dock" aria-label="Profile connection">
     <span class="sync-symbol" aria-hidden="true">◎</span>
     <div class="sync-profile"><div class="connection"><span id="connection-dot"></span><strong id="connection-label">Connecting</strong></div><p id="profile-label">Loading your Peacock profile…</p></div>
