@@ -216,13 +216,14 @@ input[type='search'] { height: 44px; }
 .destination-breadcrumb .text-button:hover { color: var(--accent); }
 .destination-breadcrumb .text-button span { margin-right: 8px; color: var(--ink); }
 .destination-hero { overflow: hidden; border-radius: 12px; background: #162e26; }
-#destination-art { display: block; width: 100%; aspect-ratio: 8 / 3; object-fit: cover; object-position: center 55%; }
+#destination-art { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; object-position: center 55%; }
 #destination-art.ica-facility-art { object-position: center 25%; }
 #destination-art.sgail-art { object-position: center top; }
 .destination-hero-copy { padding: 24px 28px 28px; }
 #destination-title { color: #fff; font-size: 34px; letter-spacing: -.025em; }
 #destination-mission { color: #e2ebe7; font-size: 21px; font-weight: 500; margin-top: 8px; }
-#destination-intro { color: #c1d0c9; font-size: 15px; line-height: 1.8; margin-top: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#destination-intro { color: #c1d0c9; font-size: 15px; line-height: 1.8; margin-top: 12px; white-space: pre-line; overflow-wrap: anywhere; }
+#destination-intro.briefing-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .destination-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 .destination-stats article { min-width: 0; border: 1px solid #e2e3e5; border-radius: 12px; padding: 18px; }
 .destination-stats h2 { color: #64706a; font-size: 15px; font-weight: 400; letter-spacing: 0; }
@@ -238,7 +239,10 @@ input[type='search'] { height: 44px; }
 .destination-tabs button:focus-visible { outline-offset: -3px; }
 .destination-tab-panel { min-height: 180px; padding-bottom: 16px; }
 .destination-tab-panel > h2 { font-size: 20px; margin-bottom: 18px; }
-#destination-description { white-space: pre-line; font-size: 16px; line-height: 1.95; max-width: 72ch; }
+#destination-description { white-space: pre-line; font-size: 16px; line-height: 1.8; width: 100%; }
+.briefing-toggle { margin-top: 8px; }
+#destination-header .briefing-toggle { color: #fff; }
+#destination-header .briefing-toggle:hover { color: #e2ebe7; }
 .mastery-track { padding: 22px 0; border-bottom: 1px solid var(--line); }
 .mastery-track h3 { font-size: 16px; }
 .mastery-track strong { display: block; font-size: 28px; margin: 8px 0 16px; }

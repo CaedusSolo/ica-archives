@@ -83,8 +83,12 @@ function renderDestination() {
   $('destination-mission').textContent = destination.Mission || '';
   $('destination-mission').hidden = !destination.Mission;
   const description = destination.Description || '';
-  $('destination-intro').textContent = description.split(/\n\s*\n/)[0];
+  $('destination-intro').textContent = description;
   $('destination-intro').hidden = !description;
+  $('destination-intro').classList.add('briefing-clamped');
+  $('destination-intro-toggle').hidden = !description;
+  $('destination-intro-toggle').textContent = 'Read more';
+  $('destination-intro-toggle').setAttribute('aria-expanded', 'false');
   $('destination-description').textContent = description || 'No in-game description is available in your local catalog.';
   $('destination-overview-heading').textContent = destination.DescriptionSource || 'Location overview';
   const artwork = {
@@ -300,6 +304,13 @@ $('choose-localization').addEventListener('click', async () => {
   finally { $('choose-localization').disabled = false; }
 });
 $('refresh').addEventListener('click', refresh);
+$('destination-intro-toggle').addEventListener('click', () => {
+  const description = $('destination-intro'), button = $('destination-intro-toggle');
+  const expanded = button.getAttribute('aria-expanded') !== 'true';
+  description.classList.toggle('briefing-clamped', !expanded);
+  button.setAttribute('aria-expanded', String(expanded));
+  button.textContent = expanded ? 'Read less' : 'Read more';
+});
 $('filters').addEventListener('submit', event => { event.preventDefault(); queryChallenges(); });
 let searchTimer;
 $('search').addEventListener('input', () => { clearTimeout(searchTimer); ++state.queryVersion; searchTimer = setTimeout(queryChallenges, 250); });
