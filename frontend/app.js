@@ -83,10 +83,13 @@ function renderDestination() {
   $('destination-mission').textContent = destination.Mission || '';
   $('destination-mission').hidden = !destination.Mission;
   const description = destination.Description || '';
-  $('destination-intro').textContent = description;
+  const intro = $('destination-intro');
+  const introLimit = 150;
+  intro.dataset.fullText = description;
+  intro.dataset.previewText = description.length > introLimit ? `${description.slice(0, introLimit).trimEnd()}…` : description;
+  intro.textContent = intro.dataset.previewText;
   $('destination-intro').hidden = !description;
-  $('destination-intro').classList.add('briefing-clamped');
-  $('destination-intro-toggle').hidden = !description;
+  $('destination-intro-toggle').hidden = description.length <= introLimit;
   $('destination-intro-toggle').textContent = 'Read more';
   $('destination-intro-toggle').setAttribute('aria-expanded', 'false');
   $('destination-description').textContent = description || 'No in-game description is available in your local catalog.';
@@ -307,7 +310,7 @@ $('refresh').addEventListener('click', refresh);
 $('destination-intro-toggle').addEventListener('click', () => {
   const description = $('destination-intro'), button = $('destination-intro-toggle');
   const expanded = button.getAttribute('aria-expanded') !== 'true';
-  description.classList.toggle('briefing-clamped', !expanded);
+  description.textContent = expanded ? description.dataset.fullText : description.dataset.previewText;
   button.setAttribute('aria-expanded', String(expanded));
   button.textContent = expanded ? 'Read less' : 'Read more';
 });

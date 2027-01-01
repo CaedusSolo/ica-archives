@@ -13,11 +13,7 @@
   <aside class="sidebar">
     <div class="identity-strip" aria-hidden="true"><span>World of Assassination</span><strong>Every challenge. Every destination.</strong><span class="strip-line"></span><span>ICA / 47</span></div>
     <div class="sidebar-content">
-      <div class="archive-cover" aria-hidden="true">
-        <img class="cover-image" src="assets/logo.jpg" alt="">
-        <div class="cover-title">ICA<br>Archives</div>
-      </div>
-      <div class="brand">ICA Archives</div>
+      <div class="archive-cover" aria-hidden="true"><img class="cover-image" src="assets/logo.jpg" alt=""><div class="cover-title">ICA Archives</div></div>
       <p class="sidebar-intro">Progress Tracker for Hitman WoA.</p>
       <section class="about"><h2 class="sidebar-heading"><span class="tiny-wave" aria-hidden="true"></span> About the archive</h2><p>Your personal field records from the World of Assassination. Track challenges, explore destinations, and follow your mastery.</p></section>
       <nav aria-label="Main navigation">
@@ -26,6 +22,7 @@
         <button class="nav-item" data-page="challenges"><span class="nav-icon" aria-hidden="true">◎</span><span>Challenges</span><span class="nav-arrow" aria-hidden="true">→</span></button>
         <button class="nav-item" data-page="history"><span class="nav-icon" aria-hidden="true">◷</span><span>Completion history</span><span class="nav-arrow" aria-hidden="true">→</span></button>
       </nav>
+      <div class="sync-profile sidebar-profile"><div class="connection"><span id="connection-dot"></span><strong id="connection-label">Connecting</strong></div><p id="profile-label">Loading your Peacock profile…</p><button id="refresh" class="button secondary sidebar-refresh" aria-label="Refresh profile"><span aria-hidden="true">↻</span> Refresh</button><div class="sync-time"><span class="mono">Auto refresh · 2s</span><span id="last-checked">Waiting for profile</span></div></div>
     </div>
   </aside>
   <main id="main-content" tabindex="-1">
@@ -89,12 +86,6 @@
     </div>
   </main>
   <dialog id="detail" class="detail-panel" aria-label="Challenge details"></dialog>
-  <aside class="sync-dock" aria-label="Profile connection">
-    <span class="sync-symbol" aria-hidden="true">◎</span>
-    <div class="sync-profile"><div class="connection"><span id="connection-dot"></span><strong id="connection-label">Connecting</strong></div><p id="profile-label">Loading your Peacock profile…</p></div>
-    <div class="sync-time"><span class="mono">Auto refresh · 2s</span><span id="last-checked">Waiting for profile</span></div>
-    <button id="refresh" class="button secondary" aria-label="Refresh profile"><span aria-hidden="true">↻</span> Refresh</button>
-  </aside>
   <script type="module" src="app.js"></script>
 </body>
 </html>
