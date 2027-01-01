@@ -180,14 +180,6 @@ function renderOverview() {
   });
   $('destinations').replaceChildren(...cards);
   if (!cards.length) empty($('destinations'), 'No destinations found in this catalog.');
-  const recent = snapshot.Recent.map(entry => {
-    const card = node('article', 'recent-card');
-    const observed = node('time', '', `Observed ${date(entry.observedAt)}`); observed.dateTime = entry.observedAt;
-    card.append(observed, node('h3', '', entry.Name), node('p', '', entry.Location || 'Challenge metadata unavailable'));
-    return card;
-  });
-  $('recent').replaceChildren(...recent);
-  if (!recent.length) empty($('recent'), 'Your next completion will appear here. Existing completed challenges are not backfilled.');
 }
 function currentFilters() { return { DestinationID: $('destination').value === '@global' ? '' : $('destination').value, GlobalOnly: $('destination').value === '@global', MissionID: $('mission').value, Search: $('search').value.trim(), Category: $('category').value, Mode: $('mode').value }; }
 async function queryChallenges() {
@@ -304,7 +296,7 @@ $('choose-localization').addEventListener('click', async () => {
   catch (error) { notice('error', String(error)); }
   finally { $('choose-localization').disabled = false; }
 });
-$('refresh').addEventListener('click', refresh); $('view-history').addEventListener('click', () => showPage('history'));
+$('refresh').addEventListener('click', refresh);
 $('filters').addEventListener('submit', event => { event.preventDefault(); queryChallenges(); });
 let searchTimer;
 $('search').addEventListener('input', () => { clearTimeout(searchTimer); ++state.queryVersion; searchTimer = setTimeout(queryChallenges, 250); });

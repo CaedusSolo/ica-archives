@@ -73,7 +73,7 @@ h3 { font-size: 18px; line-height: 1.5; letter-spacing: -.015em; }
 .stats strong { display: block; margin: 8px 0 2px; font-size: 32px; line-height: 1.3; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .stats small { font-size: 11px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 40px 0 20px; }
-.destination-list, .recent-list, .history-list { border-top: 1px solid #f1f5f9; }
+.destination-list, .history-list { border-top: 1px solid #f1f5f9; }
 .destination-card { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 28px; width: 100%; padding: 28px 0; text-align: left; border: 0; border-bottom: 1px solid #f1f5f9; background: transparent; }
 .destination-card:hover h3 { color: var(--accent); }
 .destination-card:focus-visible { outline-offset: 6px; border-radius: 2px; }
@@ -89,10 +89,7 @@ h3 { font-size: 18px; line-height: 1.5; letter-spacing: -.015em; }
 .progress-track { height: 4px; margin-top: 12px; border-radius: 3px; background: #f1f5f9; overflow: hidden; }
 .progress-fill { height: 100%; background: #94a3b8; border-radius: inherit; }
 .destination-card:hover .progress-fill { background: #ec4899; }
-.recent-card { padding: 24px 0; border-bottom: 1px solid #f1f5f9; }
 time { display: block; color: var(--muted); line-height: 1.8; }
-.recent-card h3 { margin-top: 6px; }
-.recent-card p { margin-top: 4px; font-size: 14px; color: #64748b; }
 .text-button { background: none; border: 0; padding: 0; color: var(--accent); font-size: 13px; font-weight: 700; text-align: left; }
 .text-button:hover { color: #831843; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 14px; background: white; color: #334155; font-size: 13px; font-weight: 700; white-space: nowrap; }
