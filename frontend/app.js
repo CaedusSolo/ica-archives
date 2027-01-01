@@ -45,12 +45,12 @@ function showPage(page) {
     $('challenge-content').removeAttribute('aria-labelledby');
   }
   const labels = {
-    overview: ['Progress Overview', 'Your progress across the World of Assassination.'],
-    destinations: ['Destinations', 'Explore progress and details for each location.'],
-    challenges: ['Challenge archive', 'Find your next objective. Explore what remains.'],
-    history: ['Completion history', 'A record of the challenges you have completed while monitoring.'],
+    overview: 'Progress Overview',
+    destinations: 'Destinations',
+    challenges: 'Challenge archive',
+    history: 'Completion history',
   };
-  $('page-title').textContent = labels[page][0]; $('page-subtitle').textContent = labels[page][1];
+  $('page-title').textContent = labels[page];
   for (const name of Object.keys(labels)) $(`${name}-page`).hidden = name !== page;
   document.querySelectorAll('[data-page]').forEach(button => {
     const active = button.dataset.page === (destinationView ? 'overview' : page);
