@@ -12,12 +12,13 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/mac"
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // Only ship runtime assets, not design references or generated bindings.
-//go:embed frontend/index.html frontend/styles.css frontend/app.js frontend/assets/logo.jpg frontend/assets/ambrose.jpg frontend/assets/bangkok.webp frontend/assets/berlin.jpg frontend/assets/waveform.svg frontend/assets/fonts/*.woff2
-//go:embed frontend/assets/carpathian-mountains.jpg frontend/assets/chongqing.webp frontend/assets/colorado.jpeg frontend/assets/dartmoor.jpg
+//go:embed frontend/index.html frontend/styles.css frontend/app.js frontend/assets/logo.jpg frontend/assets/ambrose-island.webp frontend/assets/bangkok.jpg frontend/assets/berlin.jpg frontend/assets/waveform.svg frontend/assets/fonts/*.woff2
+//go:embed frontend/assets/carpathian-mountains.jpg frontend/assets/chongqing.webp frontend/assets/colorado.webp frontend/assets/dartmoor.jpg
 //go:embed frontend/assets/paris.jpeg frontend/assets/sapienza.jpg frontend/assets/marrakesh.webp frontend/assets/hokkaido.webp
 //go:embed frontend/assets/hawkes-bay.webp frontend/assets/miami.webp frontend/assets/santa-fortuna.webp frontend/assets/mumbai.webp
 //go:embed frontend/assets/whittleton-creek.webp frontend/assets/isle-of-sgail.webp frontend/assets/new-york.webp frontend/assets/haven-island.webp
@@ -44,6 +45,7 @@ func main() {
 	}
 	if err := wails.Run(&options.App{
 		Title: title, Width: 1280, Height: 820, MinWidth: 900, MinHeight: 620,
+		Mac: &mac.Options{Preferences: &mac.Preferences{FullscreenEnabled: mac.Enabled}},
 		BackgroundColour: &options.RGBA{R: 255, G: 255, B: 255, A: 255},
 		AssetServer:      &assetserver.Options{Assets: desktopAssets},
 		Bind:             []interface{}{app},

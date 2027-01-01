@@ -75,8 +75,8 @@ func desktopDestination(stats DestinationCategoryStatistics, catalog Catalog, pr
 		}
 	}
 
-	// Choose a primary playable mission in the game's sublocation order, never a
-	// contract-creation template, escalation, or elusive target. Sort ties by ID.
+	// Prefer main missions over flashbacks such as Holiday Hoarders, then use
+	// sublocation order and ID. Never select creation templates or elusive targets.
 	missions := []MissionMetadata{}
 	for _, mission := range catalog.Contracts {
 		if catalog.Locations.parent(mission.Location) != stats.ID {
@@ -88,6 +88,12 @@ func desktopDestination(stats DestinationCategoryStatistics, catalog Catalog, pr
 		}
 	}
 	slices.SortFunc(missions, func(a, b MissionMetadata) int {
+		if a.Type == "flashback" && b.Type != "flashback" {
+			return 1
+		}
+		if b.Type == "flashback" && a.Type != "flashback" {
+			return -1
+		}
 		if order := cmp.Compare(catalog.Locations.Children[a.Location].Properties.Order, catalog.Locations.Children[b.Location].Properties.Order); order != 0 {
 			return order
 		}

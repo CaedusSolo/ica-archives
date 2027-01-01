@@ -48,6 +48,32 @@ func TestDesktopDestinationUsesLocalizedPrimaryMission(t *testing.T) {
 	}
 }
 
+func TestDesktopParisPrefersShowstopperOverHolidayHoarders(t *testing.T) {
+	useLocalization(t, map[string]string{
+		"UI_CONTRACT_PEACOCK_TITLE":         "The Showstopper",
+		"UI_CONTRACT_PEACOCK_DESC":          "Main mission briefing.<br>Paris objectives.",
+		"UI_CONTRACT_PARISNOEL_TITLE":       "Holiday Hoarders",
+		"UI_CONTRACT_PARISNOEL_DESCRIPTION": "Seasonal mission briefing.",
+	})
+	home := t.TempDir()
+	writeFixture(t, home, "peacock/static/LocationsData.json", `{"parents":{"LOCATION_PARENT_PARIS":{}},"children":{"LOCATION_PARIS":{"Properties":{"ParentLocation":"LOCATION_PARENT_PARIS","Order":15}},"LOCATION_PARIS_NOEL":{"Properties":{"ParentLocation":"LOCATION_PARENT_PARIS","Order":0}}}}`)
+	writeFixture(t, home, "peacock/contractdata/PARIS/THESHOWSTOPPER.json", `{"Metadata":{"Id":"00000000-0000-0000-0000-000000000200","Title":"UI_CONTRACT_PEACOCK_TITLE","Description":"UI_CONTRACT_PEACOCK_DESC","Type":"mission","Location":"LOCATION_PARIS"}}`)
+	writeFixture(t, home, "peacock/contractdata/PARIS/HOLIDAYHOARDERS.json", `{"Metadata":{"Id":"4e45e91a-94ca-4d89-89fc-1b250e608e73","Title":"UI_CONTRACT_PARISNOEL_TITLE","Description":"UI_CONTRACT_PARISNOEL_DESCRIPTION","Type":"flashback","Location":"LOCATION_PARIS_NOEL"}}`)
+	catalog := Catalog{Locations: loadLocations(home), Contracts: loadMissions(home)}
+	stats := DestinationCategoryStatistics{ID: "LOCATION_PARENT_PARIS", Name: "Paris"}
+	for range 20 {
+		got := desktopDestination(stats, catalog, PlayerProgression{})
+		if got.Mission != "The Showstopper" || got.Description != "Main mission briefing.\nParis objectives." || got.DescriptionSource != "Mission briefing" {
+			t.Fatalf("Paris must use The Showstopper title and briefing: %#v", got)
+		}
+	}
+	delete(catalog.Contracts, "00000000-0000-0000-0000-000000000200")
+	got := desktopDestination(stats, catalog, PlayerProgression{})
+	if got.Mission != "Holiday Hoarders" || got.Description != "Seasonal mission briefing." {
+		t.Fatalf("flashback should remain available as a fallback: %#v", got)
+	}
+}
+
 func TestDesktopDestinationMasteryTracksAndMissingData(t *testing.T) {
 	catalog := Catalog{Masteries: map[string]MasteryFile{
 		"normal": {LocationId: "normal", MaxLevel: 20},

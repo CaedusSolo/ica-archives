@@ -18,8 +18,8 @@ locations and global challenges appear last.
 Opening a destination shows its hero, live mastery and challenge totals, and four
 tabs. **Overview** displays a localized location description when the catalog
 provides one, otherwise the primary mission's in-game briefing, labelled as such.
-The primary mission follows Peacock's sublocation order, with contract ID breaking
-ties. **Challenges** retains search, mission grouping, and collapsible filters;
+The primary mission prefers main missions over seasonal flashbacks, then follows
+Peacock's sublocation order, with contract ID breaking ties. **Challenges** retains search, mission grouping, and collapsible filters;
 selecting a challenge opens its details in a dialog. Resetting filters stays within
 the destination. **Mastery** shows the destination level and recorded XP, or each
 Sniper rifle's separate track. **Unlocks** is intentionally blank for now.

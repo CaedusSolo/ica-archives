@@ -80,8 +80,6 @@ function renderDestination() {
   const title = destination.DisplayTitle || destination.Name;
   $('destination-breadcrumb-name').textContent = title;
   $('destination-title').textContent = title;
-  $('destination-country').textContent = destination.Country || '';
-  $('destination-country').hidden = !destination.Country;
   $('destination-mission').textContent = destination.Mission || '';
   $('destination-mission').hidden = !destination.Mission;
   const description = destination.Description || '';
@@ -102,12 +100,12 @@ function renderDestination() {
     LOCATION_PARENT_NORTHSEA: 'assets/isle-of-sgail.webp',
     LOCATION_PARENT_GREEDY: 'assets/new-york.webp',
     LOCATION_PARENT_OPULENT: 'assets/haven-island.webp',
-    LOCATION_PARENT_ROCKY: 'assets/ambrose.jpg',
-    LOCATION_PARENT_BANGKOK: 'assets/bangkok.webp',
+    LOCATION_PARENT_ROCKY: 'assets/ambrose-island.webp',
+    LOCATION_PARENT_BANGKOK: 'assets/bangkok.jpg',
     LOCATION_PARENT_EDGY: 'assets/berlin.jpg',
     LOCATION_PARENT_TRAPPED: 'assets/carpathian-mountains.jpg',
     LOCATION_PARENT_WET: 'assets/chongqing.webp',
-    LOCATION_PARENT_COLORADO: 'assets/colorado.jpeg',
+    LOCATION_PARENT_COLORADO: 'assets/colorado.webp',
     LOCATION_PARENT_ANCESTRAL: 'assets/dartmoor.jpg',
     LOCATION_PARENT_GOLDEN: 'assets/dubai.webp',
     LOCATION_PARENT_ELEGANT: 'assets/mendoza.webp',
@@ -117,8 +115,13 @@ function renderDestination() {
     LOCATION_PARENT_ICA_FACILITY: 'assets/ica-facility.webp',
   };
   const art = $('destination-art'), source = artwork[destination.ID];
-  if (source) { if (art.getAttribute('src') !== source) art.src = source; art.hidden = false; }
-  else { art.hidden = true; art.removeAttribute('src'); }
+  if (source) {
+    if (art.getAttribute('src') !== source) art.src = source;
+    art.classList.toggle('ica-facility-art', destination.ID === 'LOCATION_PARENT_ICA_FACILITY');
+    art.classList.toggle('sgail-art', destination.ID === 'LOCATION_PARENT_GOLDEN');
+    art.hidden = false;
+  }
+  else { art.hidden = true; art.removeAttribute('src'); art.classList.remove('ica-facility-art', 'sgail-art'); }
   const tracks = destination.MasteryTracks || [];
   const single = tracks.length === 1 ? tracks[0] : null;
   $('destination-mastery-value').textContent = single?.Known ? `${String(single.Level).padStart(2, '0')} / ${single.MaxLevel}` : tracks.length > 1 ? `${tracks.length} tracks` : 'Unknown';

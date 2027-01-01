@@ -54,7 +54,6 @@ nav .sidebar-heading { margin-bottom: 12px; }
 .nav-item:hover, .nav-item.active { color: var(--accent); }
 .nav-item.active .nav-arrow { opacity: 1; }
 .nav-item.active .nav-icon { border-color: #fbcfe8; background: #fdf2f8; color: var(--accent); }
-.sidebar-footnote { margin-top: 36px; font: 10px/1.7 var(--mono); color: var(--muted); }
 main { position: relative; margin-left: var(--sidebar-width); min-height: 100vh; padding-bottom: 112px; }
 .waveform { position: absolute; inset: 0 0 auto; height: 80px; background: url('assets/waveform.svg') top left / auto 80px repeat-x; pointer-events: none; }
 .main-content { max-width: 1280px; margin: 0 auto; padding: 112px 40px 0; }
@@ -177,7 +176,7 @@ input[type='search'] { height: 44px; }
 @media (max-width: 759px) {
   :root { --sidebar-width: 0px; }
   .sidebar { position: static; width: 100%; overflow: visible; }
-  .identity-strip, .about, .sidebar-footnote, .sidebar-intro { display: none; }
+  .identity-strip, .about, .sidebar-intro { display: none; }
   .sidebar-content { width: 100%; min-height: 0; border: 0; border-bottom: 1px solid var(--line); padding: 24px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; }
   .archive-cover { width: 64px; border-radius: 10px; padding: 6px; }
   .cover-title { font-size: 13px; }
@@ -218,8 +217,9 @@ input[type='search'] { height: 44px; }
 .destination-breadcrumb .text-button span { margin-right: 8px; color: var(--ink); }
 .destination-hero { overflow: hidden; border-radius: 12px; background: #162e26; }
 #destination-art { display: block; width: 100%; aspect-ratio: 8 / 3; object-fit: cover; object-position: center 55%; }
+#destination-art.ica-facility-art { object-position: center 25%; }
+#destination-art.sgail-art { object-position: center top; }
 .destination-hero-copy { padding: 24px 28px 28px; }
-#destination-country { color: #b0c6bc; font-size: 12px; font-weight: 700; letter-spacing: .065em; text-transform: uppercase; margin-bottom: 8px; }
 #destination-title { color: #fff; font-size: 34px; letter-spacing: -.025em; }
 #destination-mission { color: #e2ebe7; font-size: 21px; font-weight: 500; margin-top: 8px; }
 #destination-intro { color: #c1d0c9; font-size: 15px; line-height: 1.8; margin-top: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
