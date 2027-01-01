@@ -45,7 +45,8 @@ function showPage(page) {
     $('challenge-content').removeAttribute('aria-labelledby');
   }
   const labels = {
-    overview: ['Destination overview', 'Your progress across the World of Assassination.'],
+    overview: ['Progress Overview', 'Your progress across the World of Assassination.'],
+    destinations: ['Destinations', 'Explore progress and details for each location.'],
     challenges: ['Challenge archive', 'Find your next objective. Explore what remains.'],
     history: ['Completion history', 'A record of the challenges you have completed while monitoring.'],
   };
@@ -56,6 +57,9 @@ function showPage(page) {
     button.classList.toggle('active', active);
     if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
+  $('destinations-menu-toggle').classList.toggle('active', page === 'destinations' || destinationView);
+  const destinationsButton = $('destinations-menu-toggle');
+  destinationsButton.classList.toggle('active', page === 'destinations' || destinationView);
   if (!state.snapshot) return;
   if (page === 'challenges') queryChallenges();
   if (page === 'history') queryHistory();
@@ -69,10 +73,44 @@ function progressBar(value, maximum, label) {
 }
 function openDestination(destination) {
   state.destinationID = destination.Global ? '' : destination.ID;
-  state.destinationTab = 'challenges'; state.selected = '';
+  state.destinationTab = 'overview'; state.selected = '';
   $('filters').reset(); $('destination').value = destination.Global ? '@global' : destination.ID;
   populateMissions(); setFiltersExpanded(destination.Global);
   showPage('challenges'); window.scrollTo(0, 0);
+}
+function renderDestinationMenu() {
+  const destinations = state.snapshot.Destinations.filter(d => !d.Global && d.ID);
+  const sniperAssassin = new Set(['LOCATION_PARENT_AUSTRIA','LOCATION_PARENT_SALTY','LOCATION_PARENT_CAGED']);
+  const hitman2 = new Set(['LOCATION_PARENT_NEWZEALAND','LOCATION_PARENT_MIAMI','LOCATION_PARENT_COLOMBIA','LOCATION_PARENT_MUMBAI','LOCATION_PARENT_NORTHAMERICA','LOCATION_PARENT_NORTHSEA','LOCATION_PARENT_GREEDY','LOCATION_PARENT_OPULENT']);
+  const hitman3 = new Set(['LOCATION_PARENT_ROCKY','LOCATION_PARENT_EDGY','LOCATION_PARENT_WET','LOCATION_PARENT_ELEGANT','LOCATION_PARENT_TRAPPED','LOCATION_PARENT_GOLDEN','LOCATION_PARENT_ANCESTRAL','LOCATION_PARENT_COLORADO']);
+  const groups = new Map();
+  for (const destination of destinations) {
+    const group = destination.ID === 'LOCATION_PARENT_ICA_FACILITY' ? 'Prologue' : destination.ID === 'LOCATION_PARENT_SNUG' ? 'Secret Location' : sniperAssassin.has(destination.ID) ? 'Sniper Assassin' : hitman2.has(destination.ID) ? 'HITMAN 2' : hitman3.has(destination.ID) ? 'HITMAN 3' : 'HITMAN';
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(destination);
+  }
+  const items = [];
+  const groupOrder = ['Prologue', 'HITMAN', 'HITMAN 2', 'HITMAN 3', 'Sniper Assassin', 'Secret Location'];
+  for (const group of groupOrder) {
+    const entries = groups.get(group);
+    if (!entries?.length) continue;
+    items.push(node('div', 'destination-group-label', group));
+    for (const destination of entries) {
+      const item = node('button', 'destination-subitem'); item.type = 'button';
+      const match = (destination.Mastery || '').match(/(\d+)\/(\d+)/);
+      const level = match ? Number(match[1]) : 0, maximum = match ? Number(match[2]) : 20;
+      const ratio = Math.max(0, Math.min(100, level / (maximum || 20) * 100));
+      const ring = node('span', `destination-mastery-ring${level === 20 ? ' complete' : ''}`);
+      ring.style.setProperty('--mastery-angle', `${ratio * 3.6}deg`);
+      const destinationLabel = destination.DisplayTitle || destination.Name.split(',')[0].trim();
+      item.append(ring, node('span', 'destination-subitem-name', destinationLabel), node('span', 'destination-subitem-level', match ? `${match[1]}/${match[2]}` : '—'));
+      item.classList.toggle('active', state.destinationID === destination.ID);
+      if (state.destinationID === destination.ID) item.setAttribute('aria-current', 'page');
+      item.addEventListener('click', () => openDestination(destination));
+      items.push(item);
+    }
+  }
+  $('destination-submenu').replaceChildren(...items);
 }
 function renderDestination() {
   const destination = state.snapshot?.Destinations.find(item => item.ID === state.destinationID && !item.Global);
@@ -133,9 +171,19 @@ function renderDestination() {
   const single = tracks.length === 1 ? tracks[0] : null;
   $('destination-mastery-value').textContent = single?.Known ? `${String(single.Level).padStart(2, '0')} / ${single.MaxLevel}` : tracks.length > 1 ? `${tracks.length} tracks` : 'Unknown';
   $('destination-mastery-progress').replaceChildren(single?.Known ? progressBar(single.Level, single.MaxLevel, 'Mastery level') : node('p', '', tracks.length > 1 ? 'Individual rifle mastery' : 'Mastery unavailable'));
-  $('destination-challenges-value').textContent = `${number(destination.Totals.Completed)} / ${number(destination.Totals.Total)}`;
-  $('destination-challenges-progress').replaceChildren(progressBar(destination.Totals.Completed, destination.Totals.Total, 'Completed challenges'));
-  $('destination-outstanding-value').textContent = number(destination.Totals.Outstanding);
+  $('destination-mastery-note').textContent = single?.Known ? `${number(Math.max(0, single.MaxLevel - single.Level))} mastery levels remaining` : tracks.length > 1 ? 'Sniper rifle mastery tracks' : 'Mastery unavailable';
+  $('destination-challenges-value').textContent = percent(destination.Totals.CompletionPercent);
+  $('destination-challenges-progress').replaceChildren(progressBar(destination.Totals.Completed, destination.Totals.Total, 'Challenge completion'));
+  $('destination-challenges-note').textContent = `${number(destination.Totals.Completed)} completed · ${number(destination.Totals.Outstanding)} outstanding`;
+  $('destination-category-list').replaceChildren(...(destination.Categories || []).map(category => {
+    const row = node('div', 'category-progress-row');
+    row.append(node('span', 'category-progress-name', category.Category));
+    const track = node('span', 'stat-track');
+    const fill = node('span', 'stat-track-fill'); fill.style.width = `${Math.max(0, Math.min(100, category.Totals.CompletionPercent))}%`;
+    track.append(fill);
+    row.append(track, node('span', 'category-progress-percent', percent(category.Totals.CompletionPercent)));
+    return row;
+  }));
   $('destination-mastery-tracks').replaceChildren(...tracks.map(track => {
     const item = node('article', 'mastery-track');
     item.append(node('h3', '', track.Label), node('strong', '', track.Known ? `${track.Level} / ${track.MaxLevel}` : `Unknown / ${track.MaxLevel}`));
@@ -168,11 +216,43 @@ function renderFilterChips() {
 }
 function renderOverview() {
   const snapshot = state.snapshot, totals = snapshot.Totals;
+  renderDestinationMenu();
   $('stat-completed').textContent = number(totals.Completed);
   $('stat-total').textContent = `of ${number(totals.Total)} unique challenges`;
-  $('stat-outstanding').textContent = number(totals.Outstanding);
+  $('stat-outstanding').textContent = `${number(totals.Outstanding)} outstanding`;
   $('stat-percent').textContent = percent(totals.CompletionPercent);
-  $('destination-count').textContent = `${snapshot.Destinations.filter(d => !d.Global).length} destinations`;
+  const destinations = snapshot.Destinations.filter(d => !d.Global);
+  const mastered = destinations.filter(d => (d.MasteryTracks || []).some(track => track.Known && track.Level === 20)).length;
+  $('stat-mastered').textContent = number(mastered);
+  $('stat-destination-total').textContent = `of ${number(destinations.length)} destinations`;
+  $('destination-count').textContent = `${destinations.length} destinations`;
+  $('dest-stat-completed').textContent = number(totals.Completed);
+  $('dest-stat-total').textContent = `of ${number(totals.Total)} unique challenges`;
+  $('dest-stat-outstanding').textContent = number(totals.Outstanding);
+  $('dest-stat-percent').textContent = percent(totals.CompletionPercent);
+  const recent = snapshot.RecentlyPlayed;
+  const recentCard = $('recent-destination'); recentCard.replaceChildren();
+  if (recent && destinations.some(d => d.ID === recent.DestinationID)) {
+    const destination = destinations.find(d => d.ID === recent.DestinationID);
+    const image = node('img', 'recent-play-art'); image.src = destinationArtwork(recent.DestinationID); image.alt = '';
+    const copy = node('div', 'recent-play-copy');
+    copy.append(node('h3', '', recent.Mission), node('p', '', recent.DestinationName), node('p', 'muted', date(recent.PlayedAt)));
+    const action = node('button', 'recent-play-card'); action.type = 'button'; action.append(image, copy); action.addEventListener('click', () => openDestination(destination));
+    recentCard.append(action);
+  } else recentCard.append(node('p', '', 'No recent destination activity has been recorded yet.'));
+  const mastery = destinations.map(destination => {
+    const row = node('button', 'mastery-summary-row'); row.type = 'button';
+    const tracks = (destination.MasteryTracks || []).filter(track => track.MaxLevel > 0);
+    const ratio = tracks.length ? tracks.reduce((sum, track) => sum + Math.max(0, Math.min(track.Level, track.MaxLevel)) / track.MaxLevel, 0) / tracks.length : 0;
+    const mastered = tracks.length > 0 && tracks.every(track => track.Known && track.Level === 20);
+    const details = node('span', 'mastery-summary-details');
+    details.append(node('span', 'mastery-summary-name', destination.Name), node('span', 'mastery-summary-value', destination.Mastery || 'Unknown'));
+    const track = node('span', 'mastery-track-line');
+    const fill = node('span', `mastery-track-fill${mastered ? ' complete' : ''}`);
+    fill.style.width = `${ratio * 100}%`; track.append(fill);
+    row.append(details, track); row.addEventListener('click', () => openDestination(destination)); return row;
+  });
+  $('mastery-summary').replaceChildren(...mastery);
   const cards = snapshot.Destinations.map((destination, index) => {
     const card = node('button', 'destination-card');
     const body = node('div', 'destination-body');
@@ -190,6 +270,9 @@ function renderOverview() {
   });
   $('destinations').replaceChildren(...cards);
   if (!cards.length) empty($('destinations'), 'No destinations found in this catalog.');
+}
+function destinationArtwork(id) {
+  return ({LOCATION_PARENT_PARIS:'assets/paris.jpeg',LOCATION_PARENT_COASTALTOWN:'assets/sapienza.jpg',LOCATION_PARENT_MARRAKECH:'assets/marrakesh.webp',LOCATION_PARENT_HOKKAIDO:'assets/hokkaido.webp',LOCATION_PARENT_NEWZEALAND:'assets/hawkes-bay.webp',LOCATION_PARENT_MIAMI:'assets/miami.webp',LOCATION_PARENT_COLOMBIA:'assets/santa-fortuna.webp',LOCATION_PARENT_MUMBAI:'assets/mumbai.webp',LOCATION_PARENT_NORTHAMERICA:'assets/whittleton-creek.webp',LOCATION_PARENT_NORTHSEA:'assets/isle-of-sgail.webp',LOCATION_PARENT_GREEDY:'assets/new-york.webp',LOCATION_PARENT_OPULENT:'assets/haven-island.webp',LOCATION_PARENT_ROCKY:'assets/ambrose-island.webp',LOCATION_PARENT_BANGKOK:'assets/bangkok.jpg',LOCATION_PARENT_EDGY:'assets/berlin.jpg',LOCATION_PARENT_TRAPPED:'assets/carpathian-mountains.jpg',LOCATION_PARENT_WET:'assets/chongqing.webp',LOCATION_PARENT_COLORADO:'assets/colorado.webp',LOCATION_PARENT_ANCESTRAL:'assets/dartmoor.jpg',LOCATION_PARENT_GOLDEN:'assets/dubai.webp',LOCATION_PARENT_ELEGANT:'assets/mendoza.webp',LOCATION_PARENT_AUSTRIA:'assets/himmelstein.webp',LOCATION_PARENT_SALTY:'assets/hantu-port.webp',LOCATION_PARENT_CAGED:'assets/siberia.webp',LOCATION_PARENT_ICA_FACILITY:'assets/ica-facility.webp'})[id] || '';
 }
 function currentFilters() { return { DestinationID: $('destination').value === '@global' ? '' : $('destination').value, GlobalOnly: $('destination').value === '@global', MissionID: $('mission').value, Search: $('search').value.trim(), Category: $('category').value, Mode: $('mode').value }; }
 async function queryChallenges() {
@@ -307,6 +390,13 @@ $('choose-localization').addEventListener('click', async () => {
   finally { $('choose-localization').disabled = false; }
 });
 $('refresh').addEventListener('click', refresh);
+$('destinations-menu-toggle').addEventListener('click', () => {
+  const toggle = $('destinations-menu-toggle'), expanded = toggle.getAttribute('aria-expanded') !== 'true';
+  toggle.setAttribute('aria-expanded', String(expanded));
+  $('destination-submenu').hidden = !expanded;
+  state.destinationID = '';
+  showPage('destinations'); window.scrollTo(0, 0);
+});
 $('destination-intro-toggle').addEventListener('click', () => {
   const description = $('destination-intro'), button = $('destination-intro-toggle');
   const expanded = button.getAttribute('aria-expanded') !== 'true';

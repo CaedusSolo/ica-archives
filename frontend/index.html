@@ -14,13 +14,12 @@
     <div class="identity-strip" aria-hidden="true"><span>World of Assassination</span><strong>Every challenge. Every destination.</strong><span class="strip-line"></span><span>ICA / 47</span></div>
     <div class="sidebar-content">
       <div class="archive-cover" aria-hidden="true"><img class="cover-image" src="assets/logo.jpg" alt=""><div class="cover-title">ICA Archives</div></div>
-      <p class="sidebar-intro">Progress Tracker for Hitman WoA.</p>
-      <section class="about"><h2 class="sidebar-heading"><span class="tiny-wave" aria-hidden="true"></span> About the archive</h2><p>Your personal field records from the World of Assassination. Track challenges, explore destinations, and follow your mastery.</p></section>
       <nav aria-label="Main navigation">
-        <h2 class="sidebar-heading">Explore your records</h2>
-        <button class="nav-item active" data-page="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">◫</span><span>Overview</span><span class="nav-arrow" aria-hidden="true">→</span></button>
-        <button class="nav-item" data-page="challenges"><span class="nav-icon" aria-hidden="true">◎</span><span>Challenges</span><span class="nav-arrow" aria-hidden="true">→</span></button>
-        <button class="nav-item" data-page="history"><span class="nav-icon" aria-hidden="true">◷</span><span>Completion history</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+        <button class="nav-item active" data-page="overview" aria-current="page"><span>Overview</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+        <button class="nav-item destinations-menu" id="destinations-menu-toggle" type="button" aria-expanded="true" aria-controls="destination-submenu"><span>Destinations</span><span class="nav-arrow submenu-arrow" aria-hidden="true">⌄</span></button>
+        <div id="destination-submenu" class="destination-submenu" role="group" aria-label="Destinations"></div>
+        <button class="nav-item" data-page="challenges"><span>Challenges</span><span class="nav-arrow" aria-hidden="true">→</span></button>
+        <button class="nav-item" data-page="history"><span>Completion history</span><span class="nav-arrow" aria-hidden="true">→</span></button>
       </nav>
       <div class="sync-profile sidebar-profile"><div class="connection"><span id="connection-dot"></span><strong id="connection-label">Connecting</strong></div><p id="profile-label">Loading your Peacock profile…</p><button id="refresh" class="button secondary sidebar-refresh" aria-label="Refresh profile"><span aria-hidden="true">↻</span> Refresh</button><div class="sync-time"><span class="mono">Auto refresh · 2s</span><span id="last-checked">Waiting for profile</span></div></div>
     </div>
@@ -34,8 +33,13 @@
       <div id="warning" class="notice" role="status" hidden></div>
       <div id="loading" class="loading" role="status"><span class="spinner"></span> Opening your archive…</div>
       <div id="workspace" hidden>
-        <section id="overview-page" aria-label="Destination overview">
-          <div class="stats"><article><span>Completed</span><strong id="stat-completed">—</strong><small id="stat-total"></small></article><article><span>Outstanding</span><strong id="stat-outstanding">—</strong><small>Still to complete</small></article><article><span>Completion</span><strong id="stat-percent">—</strong><small>Including global challenges</small></article></div>
+        <section id="overview-page" aria-label="Player overview">
+          <div class="stats"><article><span>Completed challenges</span><strong id="stat-completed">—</strong><small id="stat-total"></small></article><article><span>Destinations mastered</span><strong id="stat-mastered">—</strong><small id="stat-destination-total"></small></article><article><span>Overall completion</span><strong id="stat-percent">—</strong><small id="stat-outstanding"></small></article></div>
+          <section class="dashboard-section"><div class="section-heading"><h2>Recently active</h2></div><div id="recent-destination" class="dashboard-card"></div></section>
+          <section class="dashboard-section"><div class="section-heading"><h2>Destination mastery</h2><span id="destination-count" class="mono muted"></span></div><div id="mastery-summary" class="mastery-summary"></div></section>
+        </section>
+        <section id="destinations-page" aria-label="Destinations" hidden>
+          <div class="stats"><article><span>Completed</span><strong id="dest-stat-completed">—</strong><small id="dest-stat-total"></small></article><article><span>Outstanding</span><strong id="dest-stat-outstanding">—</strong><small>Still to complete</small></article><article><span>Completion</span><strong id="dest-stat-percent">—</strong><small>Across all destinations</small></article></div>
           <div class="section-heading"><h2>Destinations</h2><span id="destination-count" class="mono muted"></span></div>
           <div id="destinations" class="destination-list"></div>
         </section>
@@ -46,11 +50,11 @@
               <img id="destination-art" alt="" hidden>
               <div class="destination-hero-copy"><h1 id="destination-title"></h1><p id="destination-mission"></p><p id="destination-intro" class="briefing-clamped"></p><button id="destination-intro-toggle" class="text-button briefing-toggle" type="button" aria-expanded="false" hidden>Read more</button></div>
             </article>
-            <div class="destination-stats">
-              <article><h2>Mastery</h2><strong id="destination-mastery-value"></strong><div id="destination-mastery-progress"></div></article>
-              <article><h2>Challenges</h2><strong id="destination-challenges-value"></strong><div id="destination-challenges-progress"></div></article>
-              <article><h2>Outstanding</h2><strong id="destination-outstanding-value"></strong><p>Challenges remaining</p></article>
+            <div class="destination-stat-grid">
+              <article class="destination-stat"><h2>Destination mastery</h2><strong id="destination-mastery-value"></strong><div id="destination-mastery-progress" class="stat-track"></div><p id="destination-mastery-note"></p></article>
+              <article class="destination-stat"><h2>Challenge completion</h2><strong id="destination-challenges-value"></strong><div id="destination-challenges-progress" class="stat-track"></div><p id="destination-challenges-note"></p></article>
             </div>
+            <section class="destination-category-breakdown"><h2>Progress by category</h2><div id="destination-category-list"></div></section>
             <div class="destination-tabs" role="tablist" aria-label="Destination sections">
               <button id="tab-overview" role="tab" data-destination-tab="overview" aria-controls="destination-overview" aria-selected="false" tabindex="-1">Overview</button>
               <button id="tab-challenges" role="tab" data-destination-tab="challenges" aria-controls="challenge-content" aria-selected="true">Challenges</button>

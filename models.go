@@ -44,6 +44,12 @@ type DesktopSnapshot struct {
 	Categories, Modes  []string
 	Recent             []HistoryEntry
 	HistoryCount       int
+	RecentlyPlayed     *DesktopRecentPlay
+}
+
+type DesktopRecentPlay struct {
+	DestinationID, DestinationName, Mission string
+	PlayedAt                                time.Time
 }
 
 type DesktopChallenge struct {
