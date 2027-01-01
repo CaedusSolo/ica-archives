@@ -172,18 +172,12 @@ func (app *DesktopApp) snapshot(checkedAt time.Time, warning string) DesktopSnap
 		Totals: statistics.Totals, Destinations: []DesktopDestination{}, Missions: []DesktopMission{},
 		Categories: []string{}, Modes: []string{}, HistoryCount: len(recent), Recent: recent[:min(6, len(recent))],
 	}
-	var latestAt int64
-	for id, played := range app.profile.Extensions.PeacockPlayedContracts {
-		mission, exists := app.catalog.Contracts[id]
-		if !exists || played.LastPlayedAt <= latestAt {
+	for _, entry := range recent {
+		if entry.DestinationID == "" || entry.Location == "Global" {
 			continue
 		}
-		parent := app.catalog.Locations.parent(mission.Location)
-		if parent == "" {
-			continue
-		}
-		latestAt = played.LastPlayedAt
-		snapshot.RecentlyPlayed = &DesktopRecentPlay{DestinationID: parent, DestinationName: app.catalog.Locations.name(parent), Mission: mission.Title, PlayedAt: time.UnixMilli(played.LastPlayedAt)}
+		snapshot.RecentlyPlayed = &DesktopRecentPlay{DestinationID: entry.DestinationID, DestinationName: app.catalog.Locations.name(entry.DestinationID), Mission: entry.Mission, PlayedAt: entry.ObservedAt}
+		break
 	}
 	for _, destination := range statistics.Destinations {
 		snapshot.Destinations = append(snapshot.Destinations, desktopDestination(destination, app.catalog, app.profile.Extensions.Progression))

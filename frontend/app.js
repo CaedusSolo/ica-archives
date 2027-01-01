@@ -71,6 +71,10 @@ function progressBar(value, maximum, label) {
   progress.setAttribute('aria-label', label);
   return progress;
 }
+function destinationFullName(destination) {
+  const title = destination.DisplayTitle || destination.Name.split(',')[0].trim();
+  return destination.Country && !title.toLowerCase().endsWith(destination.Country.toLowerCase()) ? `${title}, ${destination.Country}` : title;
+}
 function openDestination(destination) {
   state.destinationID = destination.Global ? '' : destination.ID;
   renderDestinationMenu();
@@ -82,13 +86,21 @@ function openDestination(destination) {
 function renderDestinationMenu() {
   const destinations = state.snapshot.Destinations.filter(d => !d.Global && d.ID);
   const sniperAssassin = new Set(['LOCATION_PARENT_AUSTRIA','LOCATION_PARENT_SALTY','LOCATION_PARENT_CAGED']);
-  const hitman2 = new Set(['LOCATION_PARENT_NEWZEALAND','LOCATION_PARENT_MIAMI','LOCATION_PARENT_COLOMBIA','LOCATION_PARENT_MUMBAI','LOCATION_PARENT_NORTHAMERICA','LOCATION_PARENT_NORTHSEA','LOCATION_PARENT_GREEDY','LOCATION_PARENT_OPULENT']);
-  const hitman3 = new Set(['LOCATION_PARENT_ROCKY','LOCATION_PARENT_EDGY','LOCATION_PARENT_WET','LOCATION_PARENT_ELEGANT','LOCATION_PARENT_TRAPPED','LOCATION_PARENT_GOLDEN','LOCATION_PARENT_ANCESTRAL','LOCATION_PARENT_COLORADO']);
+  const hitman2 = new Set(['LOCATION_PARENT_NEWZEALAND','LOCATION_PARENT_MIAMI','LOCATION_PARENT_COLOMBIA','LOCATION_PARENT_MUMBAI','LOCATION_PARENT_NORTHAMERICA','LOCATION_PARENT_ROCKY','LOCATION_PARENT_NORTHSEA','LOCATION_PARENT_GREEDY','LOCATION_PARENT_OPULENT']);
+  const hitman3 = new Set(['LOCATION_PARENT_EDGY','LOCATION_PARENT_WET','LOCATION_PARENT_ELEGANT','LOCATION_PARENT_TRAPPED','LOCATION_PARENT_GOLDEN','LOCATION_PARENT_ANCESTRAL']);
   const groups = new Map();
   for (const destination of destinations) {
     const group = destination.ID === 'LOCATION_PARENT_ICA_FACILITY' ? 'Prologue' : destination.ID === 'LOCATION_PARENT_SNUG' ? 'Secret Location' : sniperAssassin.has(destination.ID) ? 'Sniper Assassin' : hitman2.has(destination.ID) ? 'HITMAN 2' : hitman3.has(destination.ID) ? 'HITMAN 3' : 'HITMAN';
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(destination);
+  }
+  const hitman2Entries = groups.get('HITMAN 2');
+  if (hitman2Entries) {
+    const ambroseIndex = hitman2Entries.findIndex(d => d.ID === 'LOCATION_PARENT_ROCKY');
+    const sgailIndex = hitman2Entries.findIndex(d => d.ID === 'LOCATION_PARENT_NORTHSEA');
+    if (ambroseIndex >= 0 && sgailIndex >= 0 && ambroseIndex > sgailIndex) {
+      hitman2Entries.splice(sgailIndex, 0, hitman2Entries.splice(ambroseIndex, 1)[0]);
+    }
   }
   const items = [];
   const groupOrder = ['Prologue', 'HITMAN', 'HITMAN 2', 'HITMAN 3', 'Sniper Assassin', 'Secret Location'];
@@ -116,7 +128,7 @@ function renderDestinationMenu() {
 function renderDestination() {
   const destination = state.snapshot?.Destinations.find(item => item.ID === state.destinationID && !item.Global);
   if (!destination) return;
-  const title = destination.DisplayTitle || destination.Name;
+  const title = destinationFullName(destination);
   $('destination-breadcrumb-name').textContent = title;
   $('destination-title').textContent = title;
   $('destination-mission').textContent = destination.Mission || '';

@@ -244,7 +244,7 @@ input[type='search'] { height: 44px; }
 .destination-hero { overflow: hidden; border-radius: 12px; background: #162e26; }
 #destination-art { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; object-position: center 55%; }
 #destination-art.ica-facility-art { object-position: center 25%; }
-#destination-art.sgail-art { object-position: center top; }
+#destination-art.sgail-art { object-position: center top; transform: translateY(20%) scale(1.08); transform-origin: center top; }
 .destination-hero-copy { padding: 24px 28px 28px; }
 #destination-title { color: #fff; font-size: 34px; letter-spacing: -.025em; }
 #destination-mission { color: #e2ebe7; font-size: 21px; font-weight: 500; margin-top: 8px; }
