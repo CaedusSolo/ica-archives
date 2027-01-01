@@ -10,6 +10,11 @@ challenge browser with a detail panel, and completion history. Challenge filters
 be combined with outstanding/completed/all status; global challenges have their own
 selection. The same Go catalog, applicability rules, and history store power both interfaces.
 
+Desktop destinations and destination selectors follow Peacock's campaign order,
+from Paris through Carpathian Mountains, followed by Himmelstein, Hantu Port, and
+Siberia. ICA Facility and Secret Location follow those destinations; unknown
+locations and global challenges appear last.
+
 Opening a destination shows its hero, live mastery and challenge totals, and four
 tabs. **Overview** displays a localized location description when the catalog
 provides one, otherwise the primary mission's in-game briefing, labelled as such.
@@ -18,8 +23,8 @@ ties. **Challenges** retains search, mission grouping, and collapsible filters;
 selecting a challenge opens its details in a dialog. Resetting filters stays within
 the destination. **Mastery** shows the destination level and recorded XP, or each
 Sniper rifle's separate track. **Unlocks** is intentionally blank for now.
-Ambrose Island, Bangkok, Berlin, Carpathian Mountains, Chongqing, Colorado, and
-Dartmoor use the supplied destination artwork in `frontend/assets`. Other
+All trilogy campaign destinations, the three Sniper Assassin locations, and ICA Facility
+use the supplied artwork in `frontend/assets`. Other
 destinations use the green title panel until artwork is supplied. Runtime assets are explicitly embedded in
 `main_desktop.go`, so design-reference screenshots are not packaged.
 

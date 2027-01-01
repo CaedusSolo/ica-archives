@@ -11,6 +11,40 @@ import (
 var destinationBreaks = regexp.MustCompile(`(?i)<br\s*/?>|</?p\s*>`)
 var destinationTags = regexp.MustCompile(`<[^>]*>`)
 
+// Follow the game's campaign order, then Sniper Assassin, then the tutorial
+// and Freelancer destinations. Unknown locations and global challenges go last.
+func sortDesktopDestinations(destinations []DesktopDestination, locations LocationIndex) {
+	group := func(destination DesktopDestination) int {
+		if destination.Global {
+			return 4
+		}
+		switch destination.ID {
+		case "LOCATION_PARENT_AUSTRIA", "LOCATION_PARENT_SALTY", "LOCATION_PARENT_CAGED":
+			return 1
+		case "LOCATION_PARENT_ICA_FACILITY", "LOCATION_PARENT_SNUG":
+			return 2
+		}
+		if locations.Parents[destination.ID].Properties.Order > 0 {
+			return 0
+		}
+		return 3
+	}
+	slices.SortFunc(destinations, func(a, b DesktopDestination) int {
+		if order := cmp.Compare(group(a), group(b)); order != 0 {
+			return order
+		}
+		if group(a) < 3 {
+			if order := cmp.Compare(locations.Parents[a.ID].Properties.Order, locations.Parents[b.ID].Properties.Order); order != 0 {
+				return order
+			}
+		}
+		if order := cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)); order != 0 {
+			return order
+		}
+		return cmp.Compare(a.ID, b.ID)
+	})
+}
+
 func destinationDescription(raw string) string {
 	text := destinationBreaks.ReplaceAllString(resolveLocalization(raw), "\n")
 	return strings.TrimSpace(html.UnescapeString(destinationTags.ReplaceAllString(text, "")))

@@ -90,13 +90,31 @@ function renderDestination() {
   $('destination-description').textContent = description || 'No in-game description is available in your local catalog.';
   $('destination-overview-heading').textContent = destination.DescriptionSource || 'Location overview';
   const artwork = {
+    LOCATION_PARENT_PARIS: 'assets/paris.jpeg',
+    LOCATION_PARENT_COASTALTOWN: 'assets/sapienza.jpg',
+    LOCATION_PARENT_MARRAKECH: 'assets/marrakesh.webp',
+    LOCATION_PARENT_HOKKAIDO: 'assets/hokkaido.webp',
+    LOCATION_PARENT_NEWZEALAND: 'assets/hawkes-bay.webp',
+    LOCATION_PARENT_MIAMI: 'assets/miami.webp',
+    LOCATION_PARENT_COLOMBIA: 'assets/santa-fortuna.webp',
+    LOCATION_PARENT_MUMBAI: 'assets/mumbai.webp',
+    LOCATION_PARENT_NORTHAMERICA: 'assets/whittleton-creek.webp',
+    LOCATION_PARENT_NORTHSEA: 'assets/isle-of-sgail.webp',
+    LOCATION_PARENT_GREEDY: 'assets/new-york.webp',
+    LOCATION_PARENT_OPULENT: 'assets/haven-island.webp',
     LOCATION_PARENT_ROCKY: 'assets/ambrose.jpg',
-    LOCATION_PARENT_BANGKOK: 'assets/bangkok.jpg',
+    LOCATION_PARENT_BANGKOK: 'assets/bangkok.webp',
     LOCATION_PARENT_EDGY: 'assets/berlin.jpg',
     LOCATION_PARENT_TRAPPED: 'assets/carpathian-mountains.jpg',
     LOCATION_PARENT_WET: 'assets/chongqing.webp',
     LOCATION_PARENT_COLORADO: 'assets/colorado.jpeg',
     LOCATION_PARENT_ANCESTRAL: 'assets/dartmoor.jpg',
+    LOCATION_PARENT_GOLDEN: 'assets/dubai.webp',
+    LOCATION_PARENT_ELEGANT: 'assets/mendoza.webp',
+    LOCATION_PARENT_AUSTRIA: 'assets/himmelstein.webp',
+    LOCATION_PARENT_SALTY: 'assets/hantu-port.webp',
+    LOCATION_PARENT_CAGED: 'assets/siberia.webp',
+    LOCATION_PARENT_ICA_FACILITY: 'assets/ica-facility.webp',
   };
   const art = $('destination-art'), source = artwork[destination.ID];
   if (source) { if (art.getAttribute('src') !== source) art.src = source; art.hidden = false; }

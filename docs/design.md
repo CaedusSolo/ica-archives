@@ -26,8 +26,9 @@ windows, keyboard focus, reduced motion, and scrolling independent of the sideba
 
 Individual destinations use the supplied destination-page reference: a wide image,
 dark green title panel, three progress cards, and Overview/Challenges/Mastery/Unlocks
-tabs. Ambrose Island, Bangkok, Berlin, Carpathian Mountains, Chongqing, Colorado,
-and Dartmoor use the supplied images in `frontend/assets`. The UI omits image
+tabs. All trilogy campaign destinations, the three Sniper Assassin locations,
+and ICA Facility use the supplied images in
+`frontend/assets`. The UI omits image
 banners for destinations without local artwork. Challenge filters collapse
 behind the Filters button, and details open in a keyboard-dismissible dialog.
 Unlocks remains blank; share and bookmark actions are not part of this change.

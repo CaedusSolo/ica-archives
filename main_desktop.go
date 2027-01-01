@@ -16,8 +16,13 @@ import (
 )
 
 // Only ship runtime assets, not design references or generated bindings.
-//go:embed frontend/index.html frontend/styles.css frontend/app.js frontend/assets/logo.jpg frontend/assets/ambrose.jpg frontend/assets/bangkok.jpg frontend/assets/berlin.jpg frontend/assets/waveform.svg frontend/assets/fonts/*.woff2
+//go:embed frontend/index.html frontend/styles.css frontend/app.js frontend/assets/logo.jpg frontend/assets/ambrose.jpg frontend/assets/bangkok.webp frontend/assets/berlin.jpg frontend/assets/waveform.svg frontend/assets/fonts/*.woff2
 //go:embed frontend/assets/carpathian-mountains.jpg frontend/assets/chongqing.webp frontend/assets/colorado.jpeg frontend/assets/dartmoor.jpg
+//go:embed frontend/assets/paris.jpeg frontend/assets/sapienza.jpg frontend/assets/marrakesh.webp frontend/assets/hokkaido.webp
+//go:embed frontend/assets/hawkes-bay.webp frontend/assets/miami.webp frontend/assets/santa-fortuna.webp frontend/assets/mumbai.webp
+//go:embed frontend/assets/whittleton-creek.webp frontend/assets/isle-of-sgail.webp frontend/assets/new-york.webp frontend/assets/haven-island.webp
+//go:embed frontend/assets/dubai.webp frontend/assets/mendoza.webp frontend/assets/ica-facility.webp
+//go:embed frontend/assets/himmelstein.webp frontend/assets/hantu-port.webp frontend/assets/siberia.webp
 var desktopAssets embed.FS
 
 func main() {

@@ -76,3 +76,46 @@ func TestDesktopDestinationMasteryTracksAndMissingData(t *testing.T) {
 		}
 	}
 }
+
+func TestDesktopDestinationsFollowCampaignThenSniperOrder(t *testing.T) {
+	// Peacock orders Sniper maps before HITMAN 3 and the tutorial before Paris.
+	// The desktop deliberately groups these outside the Paris-to-Carpathian run.
+	locations := LocationIndex{Parents: map[string]LocationDefinition{}}
+	campaign := []struct {
+		id    string
+		order int
+	}{
+		{"PARIS", 20}, {"COASTALTOWN", 30}, {"MARRAKECH", 40}, {"BANGKOK", 50},
+		{"COLORADO", 60}, {"HOKKAIDO", 70}, {"NEWZEALAND", 80}, {"MIAMI", 90},
+		{"COLOMBIA", 100}, {"MUMBAI", 110}, {"NORTHAMERICA", 120}, {"ROCKY", 125},
+		{"NORTHSEA", 130}, {"GREEDY", 140}, {"OPULENT", 150}, {"GOLDEN", 300},
+		{"ANCESTRAL", 310}, {"EDGY", 320}, {"WET", 330}, {"ELEGANT", 340},
+		{"TRAPPED", 350}, {"AUSTRIA", 200}, {"SALTY", 210}, {"CAGED", 220},
+		{"ICA_FACILITY", 10}, {"SNUG", 1100},
+	}
+	var destinations []DesktopDestination
+	var want []string
+	for _, item := range campaign {
+		id := "LOCATION_PARENT_" + item.id
+		location := LocationDefinition{Id: id}
+		location.Properties.Order = item.order
+		locations.Parents[id] = location
+		// Names must not override campaign order, even when untranslated.
+		destinations = append([]DesktopDestination{{DestinationCategoryStatistics: DestinationCategoryStatistics{ID: id, Name: item.id}}}, destinations...)
+		want = append(want, id)
+	}
+	destinations = append(destinations,
+		DesktopDestination{DestinationCategoryStatistics: DestinationCategoryStatistics{ID: "global", Name: "A global", Global: true}},
+		DesktopDestination{DestinationCategoryStatistics: DestinationCategoryStatistics{ID: "unknown-z", Name: "Unknown"}},
+		DesktopDestination{DestinationCategoryStatistics: DestinationCategoryStatistics{ID: "unknown-a", Name: "Unknown"}},
+	)
+	want = append(want, "unknown-a", "unknown-z", "global")
+	sortDesktopDestinations(destinations, locations)
+	var got []string
+	for _, destination := range destinations {
+		got = append(got, destination.ID)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination order = %v, want %v", got, want)
+	}
+}

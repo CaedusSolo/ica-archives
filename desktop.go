@@ -175,6 +175,7 @@ func (app *DesktopApp) snapshot(checkedAt time.Time, warning string) DesktopSnap
 	for _, destination := range statistics.Destinations {
 		snapshot.Destinations = append(snapshot.Destinations, desktopDestination(destination, app.catalog, app.profile.Extensions.Progression))
 	}
+	sortDesktopDestinations(snapshot.Destinations, app.catalog.Locations)
 	for _, challenge := range app.catalog.Challenges {
 		snapshot.Categories = append(snapshot.Categories, challengeCategory(challenge))
 		if len(challenge.Modes) == 0 {
