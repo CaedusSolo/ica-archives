@@ -73,6 +73,7 @@ function progressBar(value, maximum, label) {
 }
 function openDestination(destination) {
   state.destinationID = destination.Global ? '' : destination.ID;
+  renderDestinationMenu();
   state.destinationTab = 'overview'; state.selected = '';
   $('filters').reset(); $('destination').value = destination.Global ? '@global' : destination.ID;
   populateMissions(); setFiltersExpanded(destination.Global);
@@ -359,6 +360,7 @@ async function refresh() {
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => {
   const wasDestination = !!state.destinationID;
   state.destinationID = '';
+  if (state.snapshot) renderDestinationMenu();
   if (button.dataset.page === 'challenges' && wasDestination) {
     $('filters').reset(); state.selected = ''; populateMissions(); setFiltersExpanded(true);
   }
@@ -391,9 +393,18 @@ $('choose-localization').addEventListener('click', async () => {
 });
 $('refresh').addEventListener('click', refresh);
 $('destinations-menu-toggle').addEventListener('click', () => {
-  const toggle = $('destinations-menu-toggle'), expanded = toggle.getAttribute('aria-expanded') !== 'true';
-  toggle.setAttribute('aria-expanded', String(expanded));
-  $('destination-submenu').hidden = !expanded;
+  const toggle = $('destinations-menu-toggle');
+  const isSelected = state.page === 'destinations' && !state.destinationID;
+  const expanded = toggle.getAttribute('aria-expanded') === 'true';
+  if (isSelected) {
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    $('destination-submenu').hidden = expanded;
+    return;
+  }
+  if (!expanded) {
+    toggle.setAttribute('aria-expanded', 'true');
+    $('destination-submenu').hidden = false;
+  }
   state.destinationID = '';
   showPage('destinations'); window.scrollTo(0, 0);
 });
