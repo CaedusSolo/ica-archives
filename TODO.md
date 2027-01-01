@@ -13,7 +13,7 @@ Phase 1 — Core functionality
 - [x] Support multiple game modes (Elusive Target, Contracts, Sniper Assassin, Arcade)
 - [x] Display incremental challenge progression (e.g. 14/17)
 - [ ] Track challenge completion rewards
-- [ ] Distinguish mission-specific, destination-specific and global challenges
+- [x] Distinguish mission-specific, destination-specific and global challenges
 - [x] Display mastery progression for each destination
 
 Phase 2 — Progression tracking
